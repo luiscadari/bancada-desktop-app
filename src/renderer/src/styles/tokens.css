@@ -1,0 +1,87 @@
+/* Copiado de docs/Bancada design system/tokens.css (v0.2). Fonte da verdade: o design system. Não edite à mão. */
+:root, [data-theme="light"] {
+  --surface: #f6f5f2; /* Fundo das telas do app e do portal. Off-white quente, menos cansativo que branco puro num turno inteiro de balcão. */
+  --surface-raised: #ffffff; /* Cartões, painéis, tabelas, campos de formulário e modais. */
+  --surface-sunken: #ecebe6; /* Cabeçalho de tabela, barra lateral, campo desabilitado, áreas de apoio. */
+  --line: #d9d6ce; /* Divisórias e bordas de cartões e tabelas (decorativas). Nunca como única borda de um controle. */
+  --line-strong: #8a867c; /* Borda de campos de formulário, checkboxes e controles (3,6:1 sobre surface-raised). No escuro, #6b736f (3,3:1 sobre surface-raised). */
+  --ink: #1c2321; /* Texto principal sobre surface, surface-raised, surface-sunken e accent (14,7:1 sobre surface). */
+  --ink-muted: #5b625f; /* Texto secundário, legendas e rótulos sobre surface, surface-raised e surface-sunken (≥5,2:1). No escuro ≥6,8:1. */
+  --primary: #0f5c5a; /* Petróleo — cor da marca. Botão primário, item ativo da navegação, links, anel de foco. Texto em primary sobre surface: 7,1:1. No escuro vira um petróleo claro (#4fb3a9), 7,1:1 sobre surface; texto sobre ele é on-primary escuro. */
+  --on-primary: #ffffff; /* Texto e ícones sobre primary (7,8:1). */
+  --primary-soft: #dcecea; /* Fundo de seleção, linha selecionada da tabela, item ativo suave. Texto em primary sobre ele (6,4:1). */
+  --accent: #f0a83c; /* Âmbar — a luz da bancada. Destaques pontuais: contador de pendências de sincronização, etiqueta da marca, marcador de atalho. Nunca como texto sobre fundo claro; texto sobre ele é ink (7,9:1). */
+  --on-accent: var(--ink); /* Texto e ícones sobre accent. No escuro fixo em #1c2321 (ink do tema escuro é claro). */
+  --danger: #b3261e; /* Erros, ação destrutiva (cancelar OS, estornar). Texto sobre surface-raised 6,5:1; com on-primary por cima, 6,5:1. No escuro, #f2766b (5,8:1 sobre surface-raised); botão danger usa contorno, não preenchimento. */
+  --focus-ring: var(--primary); /* Anel de foco do teclado: 2px de folga na cor do fundo + 2px em primary. Obrigatório em toda tela de balcão (atalhos de teclado, RNF-07). */
+  --status-intake: #3c5a7a; /* Status Recebida e Em diagnóstico (texto e ícone do selo). Sobre status-intake-soft: 5,9:1. No escuro o par também passa de 6:1. */
+  --status-intake-soft: #e3eaf2; /* Fundo do selo de Recebida e Em diagnóstico. */
+  --status-waiting: #8a5a12; /* Aguardando aprovação e Aguardando retirada — a bola está com o cliente. Sobre status-waiting-soft: 5,2:1. No escuro o par também passa de 6:1. */
+  --status-waiting-soft: #fbefd9; /* Fundo do selo de Aguardando aprovação e Aguardando retirada. */
+  --status-progress: var(--primary); /* Aprovada, Em execução e Em testes — a bola está com a loja. Sobre status-progress-soft: 6,4:1. No escuro o par também passa de 6:1. */
+  --status-progress-soft: var(--primary-soft); /* Fundo do selo de Aprovada, Em execução e Em testes. */
+  --status-blocked: #7a3e8a; /* Aguardando peça — depende de terceiro (fornecedor). Sobre status-blocked-soft: 6,0:1. No escuro o par também passa de 6:1. */
+  --status-blocked-soft: #f1e5f4; /* Fundo do selo de Aguardando peça. */
+  --status-ready: #1a6b43; /* Pronta e sucesso em geral (pagamento quitado, sincronizado). Sobre status-ready-soft: 5,5:1. No escuro o par também passa de 6:1. */
+  --status-ready-soft: #dff1e7; /* Fundo do selo de Pronta e de mensagens de sucesso. */
+  --status-closed: #5b625f; /* Entregue e Cancelada — estados finais sem pendência. Sobre status-closed-soft: 5,2:1. No escuro o par também passa de 6:1. */
+  --status-closed-soft: #ebeae6; /* Fundo do selo de Entregue e Cancelada. */
+  --status-alert: #a3361b; /* Abandonada, OS atrasada, pronta há mais de 30 dias, saldo negativo. Sobre status-alert-soft: 5,5:1. No escuro o par também passa de 6:1. */
+  --status-alert-soft: #f8e2dc; /* Fundo do selo de Abandonada e dos alertas de atraso. */
+  --shadow-overlay: 0 8px 24px rgba(28, 35, 33, 0.16), 0 1px 2px rgba(28, 35, 33, 0.12); /* Só para o que flutua: menus, popovers, modais, toasts. Cartões no fluxo usam borda line, não sombra. */
+}
+[data-theme="dark"] {
+  --surface: #141918;
+  --surface-raised: #1c2321;
+  --surface-sunken: #0f1312;
+  --line: #2e3734;
+  --line-strong: #6b736f;
+  --ink: #e9ece9;
+  --ink-muted: #a3aba7;
+  --primary: #4fb3a9;
+  --on-primary: #0b1a19;
+  --primary-soft: #17332f;
+  --accent: #f0a83c;
+  --on-accent: #1c2321;
+  --danger: #f2766b;
+  --focus-ring: var(--primary);
+  --status-intake: #9dbbe0;
+  --status-intake-soft: #1d2a38;
+  --status-waiting: #f0b95e;
+  --status-waiting-soft: #33270f;
+  --status-progress: var(--primary);
+  --status-progress-soft: var(--primary-soft);
+  --status-blocked: #d3a2e0;
+  --status-blocked-soft: #2f2236;
+  --status-ready: #6fcf98;
+  --status-ready-soft: #163024;
+  --status-closed: #a3aba7;
+  --status-closed-soft: #262c2a;
+  --status-alert: #f08a6c;
+  --status-alert-soft: #3a1f17;
+}
+:root {
+  --space-1: 4px; /* Ícone ↔ texto, folga interna do selo. */
+  --space-2: 8px; /* Entre controles relacionados, padding vertical de célula. */
+  --space-3: 12px; /* Padding horizontal de botão e campo, padding de célula. */
+  --space-4: 16px; /* Padding de cartão, entre campos de formulário. */
+  --space-6: 24px; /* Entre seções de uma tela, margem da página no app. */
+  --space-8: 32px; /* Margem de página no portal e no painel web. */
+  --space-12: 48px; /* Respiro entre blocos no portal do cliente; topo da página do portal. */
+  --radius-sm: 4px; /* Selos de status, checkboxes, tags. */
+  --radius-md: 6px; /* Botões, campos, cartões pequenos. */
+  --radius-lg: 10px; /* Cartões, painéis, modais. */
+  --radius-xl: 16px; /* Só no portal do cliente: cartões e botões grandes, para um visual mais leve e acolhedor. */
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Menlo, monospace;
+  --text-display: 600 32px/40px var(--font-sans); /* Título de página no painel web do dono e no portal do cliente. Raro no app de balcão. */
+  --text-title: 600 20px/28px var(--font-sans); /* Título de tela e de modal. */
+  --text-heading: 600 16px/24px var(--font-sans); /* Título de seção, cabeçalho de cartão. */
+  --text-body: 400 14px/20px var(--font-sans); /* Texto padrão do app (denso, pensado para 1366 × 768). */
+  --text-body-strong: 600 14px/20px var(--font-sans); /* Valores, nome do cliente na linha, ênfase pontual. */
+  --text-label: 500 12px/16px var(--font-sans); /* Rótulo de campo, cabeçalho de coluna, texto de selo. */
+  --text-caption: 400 12px/16px var(--font-sans); /* Metadados, ajuda de campo, carimbo de data e hora. */
+  --text-code: 500 13px/20px var(--font-mono); /* Número da OS, número de série, SKU, código de barras: tudo que alguém lê em voz alta ou confere caractere a caractere. */
+  --text-portal-title: 600 24px/32px var(--font-sans); /* Frase de status no topo do portal do cliente, em linguagem do cliente. */
+  --text-portal-body: 400 16px/24px var(--font-sans); /* Texto corrido do portal, lido no celular. Nunca menor que 16px. */
+}

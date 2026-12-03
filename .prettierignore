@@ -1,0 +1,5 @@
+out
+node_modules
+src/shared/api-types.ts
+package-lock.json
+src/renderer/src/styles/tokens.css
