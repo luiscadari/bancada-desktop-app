@@ -156,7 +156,7 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
         <div className="absolute top-full right-0 left-0 z-30 mt-1 max-h-[min(480px,70vh)] overflow-y-auto rounded-lg border border-line bg-surface-raised p-1 shadow-overlay">
           {search.data?.unavailable.length ? (
             <p className="px-2 py-1.5 text-caption text-ink-muted">
-              Sem conexão com o servidor: clientes e equipamentos não aparecem na busca.
+              Sem conexão com o servidor: parte dos resultados não aparece na busca.
             </p>
           ) : null}
           <ul id={listId} role="listbox" aria-label="Resultados da busca">

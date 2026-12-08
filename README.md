@@ -39,9 +39,9 @@ Em desenvolvimento, `#/dev/componentes` mostra os componentes do design system n
 | Login, refresh, logout, `/me`, dispositivo  | API real                                                      |
 | Bloco de números da OS                      | API real                                                      |
 | Clientes, equipamentos, tipos e checklists  | API real                                                      |
-| OS (fila, abertura, garantia) e busca de OS | **Mock** em `src/main/mocks/service-orders.ts` (`// MOCK: …`) |
+| OS (fila, abertura, retorno e aviso de garantia) e busca de OS | API real (`/v1/service-orders`, `/v1/equipment/{id}/history`) |
 
-O mock atende o contrato `ServiceOrder` de `src/shared/domain.ts`. Quando a rota de OS existir, a troca é por método em `src/main/orders.ts`. No mock, o nº de série `CNB1K23456` tem garantia ativa, para ver o aviso do UC-01 (2b).
+`src/main/orders-map.ts` converte a OS da API no `ServiceOrder` de `src/shared/domain.ts`. A listagem da API não traz telefone, equipamento nem nome do técnico: `orders.ts` busca nos cadastros, com cache de 5 minutos (nome de técnico só para o dono, que pode ler `/v1/users`). A fila traz só OS abertas e, sem internet, mostra a última carregada. Abrir OS exige internet: o número sai do bloco do computador e o reenvio usa o mesmo número, mas ainda não há fila de envio offline.
 
 ## Atalhos
 
@@ -55,7 +55,7 @@ O mock atende o contrato `ServiceOrder` de `src/shared/domain.ts`. Quando a rota
 
 ## Estrutura
 
-- `src/main`: processo principal. `api/` (cliente openapi-fetch e sessão), `auth/` (login, dispositivo, PIN, janela offline), `store/` (cofre), `registry.ts`, `numbering.ts`, `orders.ts`, `mocks/`, `connectivity.ts`, `ipc.ts`.
+- `src/main`: processo principal. `api/` (cliente openapi-fetch e sessão), `auth/` (login, dispositivo, PIN, janela offline), `store/` (cofre), `registry.ts`, `numbering.ts`, `orders.ts`, `orders-map.ts`, `connectivity.ts`, `ipc.ts`.
 - `src/preload`: ponte `window.bancada`, só com os canais do contrato.
 - `src/shared`: contrato IPC, tipos de domínio, status da OS, UUIDv7 e tipos gerados da API.
 - `src/renderer/src/ds`: componentes do design system em TSX + Tailwind, com a mesma API do `components/index.d.ts` do DS, e mais campos, Dialog, Menu e Notice.

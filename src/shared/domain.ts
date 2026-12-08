@@ -73,8 +73,12 @@ export interface CreateOrderInput {
 }
 
 export interface WarrantyInfo {
+  /** OS original, de onde sai o retorno de garantia (RN-19). */
+  orderId: string
   orderNumber: string
   until: string
+  /** Itens dessa OS ainda na garantia, cobertos pelo retorno. */
+  itemIds: string[]
 }
 
 export interface GlobalSearchResult {
@@ -84,7 +88,7 @@ export interface GlobalSearchResult {
   /** Busca exata pelo número da OS (leitor de código ou digitação completa). */
   exactOrder: ServiceOrder | null
   /** Partes que falharam (ex.: sem internet para clientes). */
-  unavailable: ('customers' | 'equipment')[]
+  unavailable: ('orders' | 'customers' | 'equipment')[]
 }
 
 /** Números de OS ainda disponíveis neste computador (RN-04). */

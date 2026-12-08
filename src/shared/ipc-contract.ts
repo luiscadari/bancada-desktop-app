@@ -108,7 +108,7 @@ export interface IpcInvokeMap {
   'equipment:create': (input: EquipmentCreate) => Result<Equipment>
   'equipment-types:list': () => Result<EquipmentType[]>
 
-  // OS (MOCK: aguardando endpoint), com número real do bloco do computador.
+  // OS na bancada-api, com número do bloco do computador (RN-04).
   'orders:list': (input: { branchId: string }) => Result<ServiceOrder[]>
   'orders:create': (input: CreateOrderInput) => Result<ServiceOrder>
   'orders:warranty': (input: {

@@ -9,7 +9,6 @@ import { platformOf } from './auth/device'
 import { ConnectivityMonitor } from './connectivity'
 import { createHandlers } from './handlers'
 import { broadcast, registerIpc } from './ipc'
-import { MockServiceOrders } from './mocks/service-orders'
 import { Numbering } from './numbering'
 import { OrdersService } from './orders'
 import { RegistryService } from './registry'
@@ -97,7 +96,7 @@ async function start(): Promise<void> {
   const registry = new RegistryService(client, sessions)
   const numbering = new Numbering({ client, sessions, vault })
   const orders = new OrdersService({
-    mock: new MockServiceOrders(),
+    client,
     numbering,
     registry,
     sessions,

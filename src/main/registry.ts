@@ -49,6 +49,12 @@ export class RegistryService {
       .then((r) => map(r, (d) => d.items))
   }
 
+  getEquipment(id: string): Promise<Result<Equipment>> {
+    return this.sessions.authed((headers) =>
+      this.client.GET('/v1/equipment/{equipmentId}', { params: { path: { equipmentId: id } }, headers })
+    )
+  }
+
   searchEquipment(q: string): Promise<Result<Equipment[]>> {
     return this.sessions
       .authed((headers) =>
