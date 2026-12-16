@@ -12,6 +12,7 @@ import { Button, controlClass, Icon, Notice, SelectField, TextField } from '@ren
 import { useDebounced, useNow } from '@renderer/app/queries'
 import { invoke, ProblemError, problemDetail, unwrap } from '@renderer/lib/bridge'
 import { cx } from '@renderer/lib/cx'
+import { useActiveSession } from '@renderer/app/session'
 import { useBranch } from '@renderer/features/shell/branch'
 import { ServiceOrderPanel } from '@renderer/features/queue/ServiceOrderPanel'
 import {
@@ -26,6 +27,8 @@ import {
   rangeLabel,
   SEARCH_DEBOUNCE_MS,
   searchTerm,
+  technicianFilter,
+  technicianOptions,
   type Pager,
   type Period
 } from './history'
@@ -56,6 +59,7 @@ export function HistoryPage() {
   const [q, setQ] = useState(() => params.get('q') ?? '')
   const [status, setStatus] = useState<HistoryStatus>('todas')
   const [period, setPeriod] = useState<Period>('tudo')
+  const [technician, setTechnician] = useState('')
   const [custom, setCustom] = useState({ from: '', to: '' })
   const [activeId, setActiveId] = useState<string | null>(null)
   const openId = params.get('os')
@@ -70,13 +74,22 @@ export function HistoryPage() {
   )
 
   // Página e total valem para uma combinação de filtros; mudou o filtro, volta ao início.
-  const filterKey = JSON.stringify([branch.id, term, status, range])
+  const session = useActiveSession()
+  const team = useQuery({
+    queryKey: ['technicians', branch.id],
+    queryFn: async () => unwrap(await invoke('orders:technicians', { branchId: branch.id })),
+    staleTime: 5 * 60_000
+  })
+  const techOptions = technicianOptions(session.user, team.data ?? [])
+  const tech = technicianFilter(technician)
+
+  const filterKey = JSON.stringify([branch.id, term, status, range, tech])
   const [paging, setPaging] = useState<{ key: string; pager: Pager }>({ key: filterKey, pager: FIRST_PAGE })
   const pager = paging.key === filterKey ? paging.pager : FIRST_PAGE
 
   const qc = useQueryClient()
   const keyFor = (cursor: string | null) =>
-    ['orders', 'history', branch.id, term, status, range, cursor] as const
+    ['orders', 'history', branch.id, term, status, range, tech, cursor] as const
   const query = useQuery({
     queryKey: keyFor(cursorOf(pager)),
     queryFn: async () =>
@@ -86,6 +99,7 @@ export function HistoryPage() {
           q: term,
           status,
           ...range,
+          ...tech,
           cursor: cursorOf(pager),
           includeTotal: pager.page === 0
         })
@@ -205,6 +219,18 @@ export function HistoryPage() {
             />
           </label>
           <SelectField
+            label="Técnico"
+            value={technician}
+            onChange={(e) => setTechnician(e.target.value)}
+            fieldClassName="w-48"
+          >
+            {techOptions.map((o) => (
+              <option key={o.value || 'todos'} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
             label="Entrada"
             value={period}
             onChange={(e) => setPeriod(e.target.value as Period)}
@@ -285,7 +311,7 @@ export function HistoryPage() {
                     <p role="cell" className="px-4 py-10 text-ink-muted">
                       {term
                         ? `Nenhuma OS com “${term}” nestes filtros. Confira o número ou tente o nome do cliente.`
-                        : 'Nenhuma OS nestes filtros. Troque o status ou o período.'}
+                        : 'Nenhuma OS nestes filtros. Troque o status, o técnico ou o período.'}
                     </p>
                   </div>
                 ) : (

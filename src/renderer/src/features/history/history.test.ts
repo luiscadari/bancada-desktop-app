@@ -5,6 +5,8 @@ import {
   invalidCustom,
   nextPage,
   orderHref,
+  technicianFilter,
+  technicianOptions,
   pageCount,
   periodRange,
   previousPage,
@@ -83,5 +85,28 @@ describe('orderHref', () => {
     expect(orderHref({ id: 'o2', number: 'MAT-012345', status: 'entregue' })).toBe(
       '/os/todas?q=MAT-012345&os=o2'
     )
+  })
+})
+
+describe('filtro por técnico', () => {
+  it('converte a escolha do seletor', () => {
+    expect(technicianFilter('')).toEqual({ technicianId: null, unassigned: false })
+    expect(technicianFilter('sem')).toEqual({ technicianId: null, unassigned: true })
+    expect(technicianFilter('u-1')).toEqual({ technicianId: 'u-1', unassigned: false })
+  })
+
+  it('oferece "Atribuídas a mim" e a equipe sem repetir o usuário', () => {
+    const me = { id: 'u-1', name: 'Ana' }
+    expect(technicianOptions(me, []).map((o) => o.label)).toEqual([
+      'Qualquer técnico',
+      'Sem técnico',
+      'Atribuídas a mim'
+    ])
+    expect(
+      technicianOptions(me, [
+        { id: 'u-1', name: 'Ana' },
+        { id: 'u-2', name: 'Luciano' }
+      ]).map((o) => o.value)
+    ).toEqual(['', 'sem', 'u-1', 'u-2'])
   })
 })

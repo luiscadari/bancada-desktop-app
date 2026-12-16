@@ -5,6 +5,7 @@ import type {
   OrderHistoryPage,
   OrderHistoryQuery,
   ServiceOrder,
+  TechnicianOption,
   WarrantyInfo
 } from '@shared/domain'
 import { LOCAL_PROBLEMS, type Result } from '@shared/ipc-contract'
@@ -159,6 +160,8 @@ export class OrdersService {
       received_from?: string
       received_to?: string
       include_total?: boolean
+      technician_id?: string
+      unassigned?: boolean
     }
   ) {
     return this.deps.sessions.authed(
@@ -208,7 +211,9 @@ export class OrdersService {
       received_from: input.receivedFrom ?? undefined,
       received_to: input.receivedTo ?? undefined,
       cursor: input.cursor ?? undefined,
-      include_total: input.includeTotal || undefined
+      include_total: input.includeTotal || undefined,
+      unassigned: input.unassigned || undefined,
+      technician_id: (!input.unassigned && input.technicianId) || undefined
     })
     if (!r.ok) return r
     return {
@@ -219,6 +224,24 @@ export class OrdersService {
         total: r.data.total ?? null
       }
     }
+  }
+
+  /**
+   * Quem aparece no filtro por técnico: usuários ativos com papel nesta filial (o dono vale
+   * em todas). GET /v1/users é só do dono; para os demais a lista vem vazia e a tela oferece
+   * apenas "Atribuídas a mim" e "Sem técnico".
+   */
+  async technicians(branchId: string): Promise<Result<TechnicianOption[]>> {
+    if (!this.deps.sessions.current) return expired
+    const r = await this.deps.sessions.authed((headers) => this.deps.client.GET('/v1/users', { headers }))
+    if (!r.ok) return r.problem.status === 403 ? { ok: true, data: [] } : r
+    const data = r.data.items
+      .filter(
+        (u) => u.status === 'active' && u.grants.some((g) => g.branch_id === null || g.branch_id === branchId)
+      )
+      .map((u) => ({ id: u.id, name: u.name }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+    return { ok: true, data }
   }
 
   /**

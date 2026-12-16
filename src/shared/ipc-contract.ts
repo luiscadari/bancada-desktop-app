@@ -16,6 +16,7 @@ import type {
   OrderHistoryPage,
   OrderHistoryQuery,
   ServiceOrder,
+  TechnicianOption,
   WarrantyInfo
 } from './domain'
 
@@ -114,6 +115,8 @@ export interface IpcInvokeMap {
   'orders:list': (input: { branchId: string }) => Result<ServiceOrder[]>
   /** Tela "Todas as OS": uma página de 100, com total sob pedido. Precisa de conexão. */
   'orders:history': (input: OrderHistoryQuery) => Result<OrderHistoryPage>
+  /** Equipe da filial para o filtro por técnico; só o dono a vê (vazio para os demais). */
+  'orders:technicians': (input: { branchId: string }) => Result<TechnicianOption[]>
   'orders:create': (input: CreateOrderInput) => Result<ServiceOrder>
   'orders:warranty': (input: {
     equipmentId: string
@@ -155,6 +158,7 @@ export const INVOKE_CHANNELS = [
   'equipment-types:list',
   'orders:list',
   'orders:history',
+  'orders:technicians',
   'orders:create',
   'orders:warranty',
   'numbering:status',

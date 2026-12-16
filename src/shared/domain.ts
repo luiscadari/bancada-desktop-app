@@ -131,6 +131,10 @@ export interface OrderHistoryQuery {
   /** Entrada em [receivedFrom, receivedTo), ISO; null = sem limite. */
   receivedFrom: string | null
   receivedTo: string | null
+  /** Só as OS deste técnico. */
+  technicianId: string | null
+  /** Só as OS sem técnico (ignora technicianId). */
+  unassigned: boolean
   /** null = primeira página. */
   cursor: string | null
   /** Contar o total custa uma consulta a mais: só na primeira página. */
@@ -142,4 +146,10 @@ export interface OrderHistoryPage {
   nextCursor: string | null
   /** Só vem quando pedido (includeTotal). */
   total: number | null
+}
+
+/** Quem pode aparecer no filtro por técnico. */
+export interface TechnicianOption {
+  id: string
+  name: string
 }

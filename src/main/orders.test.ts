@@ -108,6 +108,7 @@ function openInput(over: Partial<{ warrantyReturn: boolean | null }> = {}) {
 interface Routes {
   pages?: unknown[][]
   ordersDown?: boolean
+  usersForbidden?: boolean
   ordersProblem?: Response
   openProblem?: Response
   warranties?: unknown[]
@@ -171,7 +172,32 @@ async function setup(routes: Routes = {}) {
         items: [{ id: 't-imp', name: 'Impressora', active: true, fields: [], checklist: [] }]
       })
     }
-    if (p === '/v1/users') return json(200, { items: [{ id: 'u-tec', name: 'Luciano' }] })
+    if (p === '/v1/users') {
+      if (routes.usersForbidden) return problem(403, 'forbidden', 'Só o dono vê a equipe.')
+      return json(200, {
+        items: [
+          {
+            id: 'u-tec',
+            name: 'Luciano',
+            status: 'active',
+            grants: [{ branch_id: server.BRANCH.id, role: 'technician' }]
+          },
+          { id: 'u-dono', name: 'Dona Rita', status: 'active', grants: [{ branch_id: null, role: 'owner' }] },
+          {
+            id: 'u-out',
+            name: 'Outra Filial',
+            status: 'active',
+            grants: [{ branch_id: 'b-2', role: 'technician' }]
+          },
+          {
+            id: 'u-off',
+            name: 'Desligado',
+            status: 'disabled',
+            grants: [{ branch_id: server.BRANCH.id, role: 'technician' }]
+          }
+        ]
+      })
+    }
     if (p === '/v1/customers' || p === '/v1/equipment') return json(200, { items: [] })
     return server.fetch(req)
   }
@@ -292,7 +318,15 @@ describe('OrdersService.list (fila na API)', () => {
 })
 
 describe('OrdersService.history (tela "Todas as OS")', () => {
-  const base = { q: '', status: 'todas' as const, receivedFrom: null, receivedTo: null, cursor: null }
+  const base = {
+    q: '',
+    status: 'todas' as const,
+    receivedFrom: null,
+    receivedTo: null,
+    technicianId: null,
+    unassigned: false,
+    cursor: null
+  }
 
   it('pede 100 por página, repassa filtros e devolve o total da primeira página', async () => {
     const s = await setup({
@@ -334,9 +368,27 @@ describe('OrdersService.history (tela "Todas as OS")', () => {
     expect(r.ok && r.data).toMatchObject({ total: null, nextCursor: null })
     const url = s.seen[0]!
     expect(url.searchParams.get('cursor')).toBe('1')
-    for (const k of ['include_total', 'q', 'status', 'received_from', 'received_to']) {
+    for (const k of [
+      'include_total',
+      'q',
+      'status',
+      'received_from',
+      'received_to',
+      'technician_id',
+      'unassigned'
+    ]) {
       expect(url.searchParams.has(k), k).toBe(false)
     }
+  })
+
+  it('filtra por técnico ou pelas OS sem técnico', async () => {
+    const s = await setup()
+    await s.orders.history({ ...base, branchId: s.branchId, technicianId: 'u-tec', includeTotal: true })
+    await s.orders.history({ ...base, branchId: s.branchId, unassigned: true, includeTotal: true })
+    expect(s.seen[0]!.searchParams.get('technician_id')).toBe('u-tec')
+    expect(s.seen[0]!.searchParams.has('unassigned')).toBe(false)
+    expect(s.seen[1]!.searchParams.get('unassigned')).toBe('true')
+    expect(s.seen[1]!.searchParams.has('technician_id')).toBe(false)
   })
 
   it('não busca o telefone de cada cliente: a tabela não mostra', async () => {
@@ -350,6 +402,24 @@ describe('OrdersService.history (tela "Todas as OS")', () => {
     const s = await setup({ ordersDown: true })
     const r = await s.orders.history({ ...base, branchId: s.branchId, includeTotal: true })
     expect(!r.ok && r.problem.code).toBe('network_error')
+  })
+})
+
+describe('OrdersService.technicians (filtro por técnico)', () => {
+  it('lista, em ordem alfabética, quem está ativo e trabalha na filial (dono vale em todas)', async () => {
+    const s = await setup()
+    expect(await s.orders.technicians(s.branchId)).toEqual({
+      ok: true,
+      data: [
+        { id: 'u-dono', name: 'Dona Rita' },
+        { id: 'u-tec', name: 'Luciano' }
+      ]
+    })
+  })
+
+  it('quem não é dono não vê a equipe: lista vazia, não erro', async () => {
+    const s = await setup({ usersForbidden: true })
+    expect(await s.orders.technicians(s.branchId)).toEqual({ ok: true, data: [] })
   })
 })
 

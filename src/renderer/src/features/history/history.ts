@@ -118,3 +118,28 @@ export function orderHref(o: { id: string; number: string; status: OSStatus }): 
     ? `/os/todas?q=${encodeURIComponent(o.number)}&os=${o.id}`
     : `/os?os=${o.id}`
 }
+
+/** Valor do seletor de técnico: '' = qualquer, 'sem' = sem técnico, senão o id do usuário. */
+export const ANY_TECHNICIAN = ''
+export const NO_TECHNICIAN = 'sem'
+
+export function technicianFilter(value: string): { technicianId: string | null; unassigned: boolean } {
+  if (value === NO_TECHNICIAN) return { technicianId: null, unassigned: true }
+  return { technicianId: value || null, unassigned: false }
+}
+
+/**
+ * Opções do seletor: "Atribuídas a mim" sempre (quem não é dono não vê a equipe), depois
+ * os demais da filial sem repetir o próprio usuário.
+ */
+export function technicianOptions(
+  me: { id: string; name: string },
+  team: { id: string; name: string }[]
+): { value: string; label: string }[] {
+  return [
+    { value: ANY_TECHNICIAN, label: 'Qualquer técnico' },
+    { value: NO_TECHNICIAN, label: 'Sem técnico' },
+    { value: me.id, label: 'Atribuídas a mim' },
+    ...team.filter((t) => t.id !== me.id).map((t) => ({ value: t.id, label: t.name }))
+  ]
+}
