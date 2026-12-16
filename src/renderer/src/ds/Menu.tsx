@@ -56,7 +56,7 @@ export function Menu({
         aria-haspopup="menu"
         aria-label={ariaLabel}
         className={cx(
-          'inline-flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-ink hover:bg-surface-sunken',
+          'press inline-flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-ink hover:bg-surface-sunken',
           triggerClassName
         )}
         style={{ anchorName: anchor } as React.CSSProperties}
@@ -74,7 +74,7 @@ export function Menu({
             ref.current?.querySelector<HTMLElement>('[role^="menuitem"]:not([disabled])')?.focus()
           }
         }}
-        className="m-0 rounded-lg border border-line bg-surface-raised p-1 text-ink shadow-overlay"
+        className="motion-overlay m-0 rounded-lg border border-line bg-surface-raised p-1 text-ink shadow-overlay"
         style={
           {
             positionAnchor: anchor,
@@ -115,7 +115,7 @@ export function MenuItem({
       role={radio ? 'menuitemradio' : 'menuitem'}
       aria-checked={radio ? checked : undefined}
       className={cx(
-        'flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left',
+        'flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left transition-colors duration-(--dur-fast)',
         'hover:bg-surface-sunken focus-visible:bg-surface-sunken focus-visible:shadow-none',
         'disabled:cursor-not-allowed disabled:opacity-50',
         tone === 'danger' ? 'text-danger' : 'text-ink',

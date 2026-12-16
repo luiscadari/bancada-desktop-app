@@ -44,16 +44,20 @@ export function SyncIndicator(props: SyncIndicatorProps) {
   const s = SYNC[props.state]
   const className = cx(
     'inline-flex h-7 items-center gap-2 rounded-md border border-transparent px-2 text-label',
+    'transition-[color,background-color,border-color] duration-(--dur-base) ease-out',
     s.tone,
-    props.onClick && 'cursor-pointer hover:brightness-[.96]',
+    props.onClick && 'press cursor-pointer hover:brightness-[.96]',
     props.className
   )
+  // Ao mudar de estado (ex.: caiu a internet), ícone e texto novos entram com fade.
   const content = (
     <>
-      <span className={cx(props.state === 'syncing' && 'animate-spin-slow')}>
-        <Icon name={s.icon} size={16} />
+      <span key={props.state} className="animate-fade-in inline-flex items-center gap-2">
+        <span className={cx(props.state === 'syncing' && 'animate-spin-slow')}>
+          <Icon name={s.icon} size={16} />
+        </span>
+        <span>{s.text(props)}</span>
       </span>
-      <span>{s.text(props)}</span>
       {props.state === 'offline' && props.pending ? (
         <span className="tabular h-[18px] min-w-[18px] rounded-full bg-accent px-[5px] text-center text-[11px] leading-[18px] text-on-accent">
           {props.pending}

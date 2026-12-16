@@ -13,6 +13,7 @@ import { invoke } from '@renderer/lib/bridge'
 import { cx } from '@renderer/lib/cx'
 import { businessDaysFrom } from '@renderer/lib/format'
 import { useHotkey } from '@renderer/lib/hotkeys'
+import { revealElement, scrollToTop } from '@renderer/lib/motion'
 import { useBranch } from '@renderer/features/shell/branch'
 import { ChecklistStep } from './ChecklistStep'
 import { CustomerStep } from './CustomerStep'
@@ -42,6 +43,9 @@ export function OpenOsPage() {
   return <OpenOsFlow key={location.key} prefill={(location.state ?? {}) as OpenOsLocationState} />
 }
 
+/** Contêiner de rolagem das etapas (por id: refs lidas nos handlers confundem o React Compiler). */
+const STEP_SECTION_ID = 'abrir-os-etapa'
+
 function OpenOsFlow({ prefill }: { prefill: OpenOsLocationState }) {
   const session = useActiveSession()
   const { deviceBranch } = useBranch()
@@ -51,6 +55,13 @@ function OpenOsFlow({ prefill }: { prefill: OpenOsLocationState }) {
   const qc = useQueryClient()
   const [orderId] = useState(() => uuidv7())
   const [step, setStep] = useState<StepNumber>(1)
+  // Para que lado a etapa nova entra: avançar vem da direita, voltar vem da esquerda.
+  const [direction, setDirection] = useState<1 | -1>(1)
+  const [shownStep, setShownStep] = useState(step)
+  if (shownStep !== step) {
+    setShownStep(step)
+    setDirection(step < shownStep ? -1 : 1)
+  }
   const [reached, setReached] = useState<StepNumber>(1)
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(businessDaysFrom(Date.now(), 3, tz)))
   const [showErrors, setShowErrors] = useState<Set<StepNumber>>(new Set())
@@ -84,6 +95,7 @@ function OpenOsFlow({ prefill }: { prefill: OpenOsLocationState }) {
 
   function go(n: StepNumber) {
     setStep(n)
+    scrollToTop(document.getElementById(STEP_SECTION_ID))
     setReached((r) => (n > r ? n : r))
     setProblem(null)
     requestAnimationFrame(() => {
@@ -99,6 +111,15 @@ function OpenOsFlow({ prefill }: { prefill: OpenOsLocationState }) {
     const e = validateStep(step, draft, type, Date.now(), tz)
     if (Object.keys(e).length) {
       setShowErrors((s) => new Set(s).add(step))
+      // Leva ao primeiro campo com problema, rolando até ele.
+      requestAnimationFrame(() => {
+        const bad = document
+          .getElementById(STEP_SECTION_ID)
+          ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        if (!bad) return
+        bad.focus({ preventScroll: true })
+        revealElement(bad)
+      })
       return
     }
     if (step < 4) go((step + 1) as StepNumber)
@@ -178,7 +199,7 @@ function OpenOsFlow({ prefill }: { prefill: OpenOsLocationState }) {
                     aria-current={isCurrent ? 'step' : undefined}
                     onClick={() => go(s.n)}
                     className={cx(
-                      'flex w-full items-start gap-3 rounded-md px-2 py-2 text-left',
+                      'press flex w-full items-start gap-3 rounded-md px-2 py-2 text-left',
                       enabled ? 'cursor-pointer hover:bg-surface-raised' : 'cursor-default',
                       isCurrent && 'bg-surface-raised'
                     )}
@@ -187,6 +208,7 @@ function OpenOsFlow({ prefill }: { prefill: OpenOsLocationState }) {
                       aria-hidden
                       className={cx(
                         'mt-px inline-flex size-6 flex-none items-center justify-center rounded-full border text-label',
+                        'transition-colors duration-(--dur-base) ease-out',
                         isCurrent
                           ? 'border-primary bg-primary text-on-primary'
                           : done
@@ -194,7 +216,11 @@ function OpenOsFlow({ prefill }: { prefill: OpenOsLocationState }) {
                             : 'border-line-strong text-ink-muted'
                       )}
                     >
-                      {done && !isCurrent ? <Check size={14} strokeWidth={2.25} /> : s.n}
+                      {done && !isCurrent ? (
+                        <Check size={14} strokeWidth={2.25} className="animate-pop" />
+                      ) : (
+                        s.n
+                      )}
                     </span>
                     <span className="min-w-0">
                       <span
@@ -216,8 +242,18 @@ function OpenOsFlow({ prefill }: { prefill: OpenOsLocationState }) {
           </ol>
         </nav>
 
-        <section className="min-h-0 overflow-y-auto px-8 py-6" aria-labelledby="passo-titulo">
-          <div className="max-w-[760px]">
+        <section
+          id={STEP_SECTION_ID}
+          className="scroll-area min-h-0 px-8 py-6"
+          aria-labelledby="passo-titulo"
+        >
+          <div
+            key={step}
+            className={cx(
+              'max-w-[760px]',
+              direction > 0 ? 'animate-slide-in-right' : 'animate-slide-in-left'
+            )}
+          >
             <h2 id="passo-titulo" ref={headingRef} tabIndex={-1} className="mb-4 text-heading outline-none">
               {current.title}
             </h2>

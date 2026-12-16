@@ -25,6 +25,7 @@ export interface QueueRowProps {
   ref?: React.Ref<HTMLDivElement>
   id?: string
   className?: string
+  style?: React.CSSProperties
 }
 
 /**
@@ -90,6 +91,7 @@ export function QueueRow({ ref, ...props }: QueueRowProps) {
       ref={ref}
       id={props.id}
       role="row"
+      style={props.style}
       tabIndex={0}
       aria-selected={selected ? true : undefined}
       onClick={props.onClick}
@@ -100,6 +102,7 @@ export function QueueRow({ ref, ...props }: QueueRowProps) {
       className={cx(
         GRID,
         'min-h-12 cursor-pointer items-center gap-3 border-b border-line px-4 last:border-b-0',
+        'transition-[background-color,box-shadow] duration-(--dur-fast) ease-out',
         selected
           ? 'bg-primary-soft shadow-[inset_3px_0_0_var(--primary)]'
           : 'bg-surface-raised hover:bg-surface-sunken',

@@ -10,6 +10,7 @@ import {
   QueueTable,
   SearchBar,
   SelectField,
+  SkeletonTable,
   StatusBadge,
   SyncIndicator,
   TextArea,
@@ -43,7 +44,7 @@ export function DevComponentsPage() {
   ]
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="scroll-area h-full">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 py-6">
         <header className="flex items-center gap-4 border-b border-line pb-4">
           <img src={resolved === 'dark' ? logoDark : logoLight} alt="Bancada" className="h-8" />
@@ -147,6 +148,10 @@ export function DevComponentsPage() {
               />
             ))}
           </QueueTable>
+        </Section>
+
+        <Section title="SkeletonTable">
+          <SkeletonTable label="Carregando a fila…" rows={3} />
         </Section>
 
         <Section title="SyncIndicator">

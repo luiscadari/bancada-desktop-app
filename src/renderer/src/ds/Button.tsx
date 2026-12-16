@@ -36,7 +36,7 @@ export function Button({
     <button
       type={type}
       className={cx(
-        'inline-flex cursor-pointer items-center gap-2 border font-medium whitespace-nowrap',
+        'press inline-flex cursor-pointer items-center gap-2 border font-medium whitespace-nowrap',
         'hover:brightness-[.96] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100',
         VARIANTS[variant],
         SIZES[size],

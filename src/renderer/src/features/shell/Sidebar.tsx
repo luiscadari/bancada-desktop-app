@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { NavLink, useLocation } from 'react-router'
 import {
   ChartColumn,
   FilePlus2,
@@ -57,21 +58,32 @@ export function Sidebar() {
     { to: '/em-breve/configuracoes', label: 'Configurações', icon: Settings, roles: ['owner'] }
   ]
   const visible = (e: NavEntry) => !e.roles || e.roles.some((r) => roles.includes(r))
+  const { navRef, pill } = useActivePill()
 
   return (
     <nav
+      ref={navRef}
       aria-label="Principal"
-      className="row-span-2 flex min-h-0 flex-col border-r border-line bg-surface-sunken"
+      className="relative row-span-2 flex min-h-0 flex-col border-r border-line bg-surface-sunken"
     >
+      {/* Realce do item ativo: um só, que desliza até o item novo ao trocar de tela. */}
+      <span
+        aria-hidden
+        className={cx(
+          'pointer-events-none absolute top-0 right-2 left-2 h-9 rounded-md bg-surface-raised shadow-[inset_3px_0_0_var(--primary)]',
+          pill.animate && 'transition-transform duration-(--dur-slow) ease-(--ease-out)'
+        )}
+        style={{ transform: `translateY(${pill.y}px)`, opacity: pill.visible ? 1 : 0 }}
+      />
       <div className="flex h-14 flex-none items-center px-4">
         <img src={resolved === 'dark' ? logoDark : logoLight} alt="Bancada" className="h-7" />
       </div>
-      <ul className="flex flex-col gap-0.5 px-2 pt-2">
+      <ul className="relative flex flex-col gap-0.5 px-2 pt-2">
         {work.filter(visible).map((e) => (
           <NavItem key={e.to} entry={e} />
         ))}
       </ul>
-      <ul className="mt-4 flex flex-col gap-0.5 border-t border-line px-2 pt-4">
+      <ul className="relative mt-4 flex flex-col gap-0.5 border-t border-line px-2 pt-4">
         {later.filter(visible).map((e) => (
           <NavItem key={e.to} entry={e} />
         ))}
@@ -98,10 +110,8 @@ function NavItem({ entry }: { entry: NavEntry }) {
         end={entry.end}
         className={({ isActive }) =>
           cx(
-            'flex h-9 items-center gap-2.5 rounded-md px-2.5',
-            isActive
-              ? 'bg-surface-raised font-medium text-primary shadow-[inset_3px_0_0_var(--primary)]'
-              : 'text-ink hover:bg-surface-raised'
+            'flex h-9 items-center gap-2.5 rounded-md px-2.5 transition-colors duration-(--dur-fast)',
+            isActive ? 'font-medium text-primary' : 'text-ink hover:bg-surface-raised'
           )
         }
       >
@@ -111,4 +121,27 @@ function NavItem({ entry }: { entry: NavEntry }) {
       </NavLink>
     </li>
   )
+}
+
+/**
+ * Posição do realce do item ativo, medida no DOM a cada troca de rota. Na primeira medida o
+ * realce aparece no lugar, sem deslizar; nas seguintes, desliza.
+ */
+function useActivePill() {
+  const navRef = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+  const [pill, setPill] = useState({ y: 0, visible: false, animate: false })
+
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const link = nav?.querySelector<HTMLElement>('a[aria-current="page"]')
+    if (!nav || !link) {
+      setPill((p) => ({ ...p, visible: false }))
+      return
+    }
+    const y = link.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop
+    setPill((p) => ({ y, visible: true, animate: p.visible }))
+  }, [pathname])
+
+  return { navRef, pill }
 }

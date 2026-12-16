@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Outlet, useNavigate } from 'react-router'
+import { Outlet, useLocation, useNavigate } from 'react-router'
 import { useHotkey } from '@renderer/lib/hotkeys'
 import { CreatePinDialog } from '@renderer/features/auth/CreatePinDialog'
 import { BranchProvider, useBranch } from './branch'
@@ -17,6 +17,7 @@ export function AppShell() {
 
 function ShellFrame() {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const { canOpenOrders } = useBranch()
   const searchRef = useRef<HTMLInputElement>(null)
 
@@ -32,7 +33,10 @@ function ShellFrame() {
       <Sidebar />
       <TopBar searchRef={searchRef} />
       <main className="col-start-2 row-start-2 min-h-0 min-w-0 overflow-hidden">
-        <Outlet />
+        {/* Cada tela entra com um fade curto; a moldura (barra lateral e superior) fica parada. */}
+        <div key={pathname} className="animate-fade-in h-full">
+          <Outlet />
+        </div>
       </main>
       <CreatePinDialog />
     </div>

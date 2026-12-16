@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import type { Problem, RememberedUserView } from '@shared/ipc-contract'
 import { Button, Dialog, Notice, TextField } from '@renderer/ds'
 import { useSession } from '@renderer/app/session'
 import { invoke } from '@renderer/lib/bridge'
 import { cx } from '@renderer/lib/cx'
+import { shake } from '@renderer/lib/motion'
 import { AuthLayout } from './AuthLayout'
 
 /** Troca rápida no balcão (ADR-07): escolher quem vai usar e digitar o PIN. */
@@ -18,6 +19,7 @@ export function PinSwitchPage() {
   const [pin, setPin] = useState('')
   const [problem, setProblem] = useState<Problem | null>(null)
   const [busy, setBusy] = useState(false)
+  const pinRef = useRef<HTMLDivElement>(null)
   const [forgetting, setForgetting] = useState<RememberedUserView | null>(null)
 
   if (users.length === 0) return <Navigate to="/login" replace />
@@ -56,6 +58,7 @@ export function PinSwitchPage() {
       return
     }
     setProblem(r.problem)
+    shake(pinRef.current)
   }
 
   async function forget(u: RememberedUserView) {
@@ -79,7 +82,7 @@ export function PinSwitchPage() {
                 onClick={() => choose(u)}
                 aria-pressed={active}
                 className={cx(
-                  'flex w-full cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-left',
+                  'press flex w-full cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-left',
                   active
                     ? 'border-primary bg-primary-soft'
                     : 'border-transparent hover:border-line hover:bg-surface-raised'
@@ -99,19 +102,21 @@ export function PinSwitchPage() {
       </ul>
 
       {selected ? (
-        <form onSubmit={submit} className="mt-6 flex flex-col gap-4" key={selected.id}>
+        <form onSubmit={submit} className="animate-rise mt-6 flex flex-col gap-4" key={selected.id}>
           {problem ? <Notice tone="danger">{problem.detail}</Notice> : null}
-          <TextField
-            label={`PIN de ${selected.name.split(' ')[0]}`}
-            type="password"
-            inputMode="numeric"
-            autoComplete="off"
-            autoFocus
-            maxLength={6}
-            value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-            className="tracking-[0.4em]"
-          />
+          <div ref={pinRef}>
+            <TextField
+              label={`PIN de ${selected.name.split(' ')[0]}`}
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              autoFocus
+              maxLength={6}
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+              className="tracking-[0.4em]"
+            />
+          </div>
           <Button
             type="submit"
             variant="primary"

@@ -16,6 +16,9 @@ import { electronEncryptor, SecureStore } from './store/secure-store'
 import { emptyVault, type VaultData } from './store/vault'
 import icon from '../../resources/icon.png?asset'
 
+// Rolagem suave da roda do mouse, que o Chromium deixa desligada em parte das distros Linux.
+app.commandLine.appendSwitch('enable-smooth-scrolling')
+
 const devUrl = !app.isPackaged ? process.env['ELECTRON_RENDERER_URL'] : undefined
 const rendererFile = join(__dirname, '../renderer/index.html')
 

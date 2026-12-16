@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import { cx } from '@renderer/lib/cx'
+import { useExitDelay } from '@renderer/lib/motion'
 
 export interface DialogProps {
   open: boolean
@@ -29,6 +30,8 @@ export function Dialog({
   className
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  // O conteúdo fica até a saída animada terminar, para a caixa não sumir vazia.
+  const mounted = useExitDelay(open)
 
   useEffect(() => {
     const el = ref.current
@@ -47,11 +50,11 @@ export function Dialog({
       style={{ width }}
       className={cx(
         'm-auto max-h-[calc(100vh-48px)] max-w-[calc(100vw-48px)] rounded-lg border border-line bg-surface-raised p-0 text-ink shadow-overlay',
-        'backdrop:bg-black/40',
+        'motion-overlay',
         className
       )}
     >
-      {open ? (
+      {mounted ? (
         <div className="flex max-h-[inherit] flex-col">
           <header className="flex items-start gap-4 border-b border-line px-6 pt-5 pb-4">
             <div className="flex-1">
@@ -62,12 +65,12 @@ export function Dialog({
               type="button"
               onClick={onClose}
               aria-label="Fechar"
-              className="-mr-2 inline-flex cursor-pointer rounded-md p-1.5 text-ink-muted hover:bg-surface-sunken hover:text-ink"
+              className="press -mr-2 inline-flex cursor-pointer rounded-md p-1.5 text-ink-muted hover:bg-surface-sunken hover:text-ink"
             >
               <X size={18} strokeWidth={1.75} aria-hidden />
             </button>
           </header>
-          <div className="overflow-y-auto px-6 py-5">{children}</div>
+          <div className="scroll-area px-6 py-5">{children}</div>
           {footer ? (
             <footer className="flex justify-end gap-2 border-t border-line px-6 py-4">{footer}</footer>
           ) : null}

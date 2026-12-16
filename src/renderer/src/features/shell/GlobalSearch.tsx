@@ -7,6 +7,7 @@ import { keys, useDebounced, useEquipmentTypes } from '@renderer/app/queries'
 import { orderHref } from '@renderer/features/history/history'
 import { invoke, unwrap } from '@renderer/lib/bridge'
 import { cx } from '@renderer/lib/cx'
+import { revealElement } from '@renderer/lib/motion'
 import { formatDocument } from '@renderer/lib/format'
 import { equipmentLabel } from '@shared/domain'
 import { useBranch } from './branch'
@@ -107,7 +108,12 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       setOpen(true)
-      if (items.length) setActive((i) => (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length)
+      if (items.length) {
+        const next = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
+        setActive(next)
+        // O item ativo é só aria-activedescendant (o foco fica no campo): rola a lista até ele.
+        revealElement(document.getElementById(items[next]!.id))
+      }
     } else if (e.key === 'Enter') {
       e.preventDefault()
       const typed = q.trim()
@@ -154,7 +160,7 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
         onKeyDown={onKeyDown}
       />
       {showPanel ? (
-        <div className="absolute top-full right-0 left-0 z-30 mt-1 max-h-[min(480px,70vh)] overflow-y-auto rounded-lg border border-line bg-surface-raised p-1 shadow-overlay">
+        <div className="animate-pop absolute top-full right-0 left-0 z-30 mt-1 max-h-[min(480px,70vh)] scroll-area rounded-lg border border-line bg-surface-raised p-1 shadow-overlay">
           {search.data?.unavailable.length ? (
             <p className="px-2 py-1.5 text-caption text-ink-muted">
               Sem conexão com o servidor: parte dos resultados não aparece na busca.
@@ -175,7 +181,7 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
                     onMouseEnter={() => setActive(i)}
                     onClick={() => choose(item)}
                     className={cx(
-                      'flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5',
+                      'flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 transition-colors duration-(--dur-fast)',
                       i === active && 'bg-primary-soft'
                     )}
                   >
