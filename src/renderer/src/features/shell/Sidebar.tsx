@@ -2,6 +2,7 @@ import { NavLink } from 'react-router'
 import {
   ChartColumn,
   FilePlus2,
+  History,
   ListChecks,
   Monitor,
   Package,
@@ -45,6 +46,7 @@ export function Sidebar() {
 
   const work: NavEntry[] = [
     { to: '/os', label: 'Fila de OS', icon: ListChecks, end: true },
+    { to: '/os/todas', label: 'Todas as OS', icon: History },
     ...(canOpenOrders ? [{ to: '/os/nova', label: 'Abrir OS', icon: FilePlus2, shortcut: 'F2' }] : [])
   ]
   const later: NavEntry[] = [

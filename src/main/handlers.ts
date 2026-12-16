@@ -40,6 +40,7 @@ export function createHandlers({ auth, connectivity, registry, orders, numbering
     'equipment-types:list': () => registry.listEquipmentTypes(),
 
     'orders:list': ({ branchId }) => orders.list(branchId),
+    'orders:history': (input) => orders.history(input),
     'orders:create': (input) => orders.create(input),
     'orders:warranty': ({ equipmentId, serialNumber }) => orders.warranty(equipmentId, serialNumber),
     'numbering:status': () => numbering.status(),

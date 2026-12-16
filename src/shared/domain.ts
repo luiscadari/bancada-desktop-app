@@ -52,6 +52,8 @@ export interface ServiceOrder {
   readyAt: string | null
   /** Até quando vale a garantia do serviço entregue. */
   warrantyUntil: string | null
+  /** Quando foi entregue, abandonada ou cancelada; null enquanto aberta. */
+  closedAt: string | null
   createdAt: string
   createdBy: string
   history: StatusChange[]
@@ -107,4 +109,37 @@ export function equipmentLabel(typeName: string | undefined, e: Pick<Equipment, 
 export function customerPhone(c: Pick<Customer, 'contacts'>): string | null {
   const primary = c.contacts.find((x) => x.is_primary && x.phone)
   return primary?.phone ?? c.contacts.find((x) => x.phone)?.phone ?? null
+}
+
+/** Recortes de status da tela "Todas as OS". */
+export const HISTORY_STATUSES = [
+  { id: 'todas', label: 'Todas' },
+  { id: 'abertas', label: 'Em aberto' },
+  { id: 'entregues', label: 'Entregues' },
+  { id: 'abandonadas', label: 'Abandonadas' },
+  { id: 'canceladas', label: 'Canceladas' }
+] as const
+
+export type HistoryStatus = (typeof HISTORY_STATUSES)[number]['id']
+
+/** Uma página do histórico de OS da filial (GET /v1/service-orders, sem limite de status). */
+export interface OrderHistoryQuery {
+  branchId: string
+  /** Número, cliente, telefone ou nº de série; vazio lista tudo. */
+  q: string
+  status: HistoryStatus
+  /** Entrada em [receivedFrom, receivedTo), ISO; null = sem limite. */
+  receivedFrom: string | null
+  receivedTo: string | null
+  /** null = primeira página. */
+  cursor: string | null
+  /** Contar o total custa uma consulta a mais: só na primeira página. */
+  includeTotal: boolean
+}
+
+export interface OrderHistoryPage {
+  items: ServiceOrder[]
+  nextCursor: string | null
+  /** Só vem quando pedido (includeTotal). */
+  total: number | null
 }

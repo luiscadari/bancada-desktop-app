@@ -25,6 +25,7 @@ function order(id: string, status: OSStatus, extra: Partial<ServiceOrder> = {}):
     warrantyReturn: null,
     readyAt: null,
     warrantyUntil: null,
+    closedAt: null,
     createdAt: '2026-11-20T12:00:00Z',
     createdBy: 'Balcão',
     history: [],

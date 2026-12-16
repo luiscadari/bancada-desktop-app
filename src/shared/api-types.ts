@@ -1841,6 +1841,8 @@ export interface components {
         ServiceOrderList: {
             items: components["schemas"]["ServiceOrder"][];
             next_cursor?: string | null;
+            /** @description Orders matching the filters; present only with `include_total=true`. */
+            total?: number;
         };
         EquipmentHistory: {
             items: components["schemas"]["ServiceOrder"][];
@@ -3506,6 +3508,15 @@ export interface operations {
                 unassigned?: boolean;
                 customer_id?: string;
                 equipment_id?: string;
+                /** @description Only orders received (opened) at or after this instant. */
+                received_from?: string;
+                /** @description Only orders received (opened) before this instant (exclusive). */
+                received_to?: string;
+                /**
+                 * @description Also count every order that matches the filters, ignoring the cursor. Costs one
+                 *     extra query: ask for it on the first page, not on each page turn.
+                 */
+                include_total?: boolean;
                 limit?: components["parameters"]["Limit"];
                 /** @description Opaque cursor returned as `next_cursor` by the previous page. */
                 cursor?: components["parameters"]["Cursor"];

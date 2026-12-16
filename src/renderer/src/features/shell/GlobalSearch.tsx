@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { customerPhone, type GlobalSearchResult } from '@shared/domain'
 import { SearchBar, StatusBadge } from '@renderer/ds'
 import { keys, useDebounced, useEquipmentTypes } from '@renderer/app/queries'
+import { orderHref } from '@renderer/features/history/history'
 import { invoke, unwrap } from '@renderer/lib/bridge'
 import { cx } from '@renderer/lib/cx'
 import { formatDocument } from '@renderer/lib/format'
@@ -58,7 +59,7 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
         title: <span className="font-mono text-code">{o.number}</span>,
         detail: `${o.customer.name} · ${o.equipment.label}`,
         aside: <StatusBadge status={o.status} />,
-        go: () => navigate(`/os?os=${o.id}`)
+        go: () => navigate(orderHref(o))
       })
     }
     for (const c of r.customers) {
@@ -115,13 +116,13 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
       if (typed !== term || !search.data) {
         const r = await invoke('search:global', { q: typed, branchId: branch.id })
         if (r.ok && r.data.exactOrder) {
-          navigate(`/os?os=${r.data.exactOrder.id}`)
+          navigate(orderHref(r.data.exactOrder))
           finish()
         }
         return
       }
       if (search.data.exactOrder) {
-        navigate(`/os?os=${search.data.exactOrder.id}`)
+        navigate(orderHref(search.data.exactOrder))
         finish()
         return
       }

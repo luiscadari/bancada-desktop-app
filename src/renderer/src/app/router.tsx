@@ -5,6 +5,7 @@ import { LoginPage } from '@renderer/features/auth/LoginPage'
 import { PinSwitchPage } from '@renderer/features/auth/PinSwitchPage'
 import { OpenOsPage } from '@renderer/features/open-os/OpenOsPage'
 import { QueuePage } from '@renderer/features/queue/QueuePage'
+import { HistoryPage } from '@renderer/features/history/HistoryPage'
 import { AppShell } from '@renderer/features/shell/AppShell'
 import { ComingSoonPage } from '@renderer/features/shell/ComingSoonPage'
 import { SessionExit } from '@renderer/features/shell/SessionExit'
@@ -76,6 +77,7 @@ export const router = createHashRouter([
           { index: true, element: <Navigate to="/os" replace /> },
           { path: 'os', element: <QueuePage /> },
           { path: 'os/nova', element: <OpenOsPage /> },
+          { path: 'os/todas', element: <HistoryPage /> },
           { path: 'em-breve/:modulo', element: <ComingSoonPage /> },
           { path: 'trocar-usuario', element: <SessionExit kind="lock" /> },
           { path: 'sair', element: <SessionExit kind="logout" /> }

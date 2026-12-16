@@ -1,5 +1,5 @@
 import type { components } from '@shared/api-types'
-import type { ChecklistAnswer, ServiceOrder } from '@shared/domain'
+import type { ChecklistAnswer, HistoryStatus, ServiceOrder } from '@shared/domain'
 import type { OSStatus } from '@shared/os-status'
 
 export type ApiOrder = components['schemas']['ServiceOrder']
@@ -33,6 +33,15 @@ export const OPEN_API_STATUSES: ApiStatus[] = [
   'ready',
   'awaiting_pickup'
 ]
+
+/** Status da API de cada recorte da tela "Todas as OS"; undefined = sem filtro. */
+export const HISTORY_API_STATUSES: Record<HistoryStatus, ApiStatus[] | undefined> = {
+  todas: undefined,
+  abertas: OPEN_API_STATUSES,
+  entregues: ['delivered'],
+  abandonadas: ['abandoned'],
+  canceladas: ['canceled']
+}
 
 /**
  * O que a listagem de OS da API não traz e o app exibe: vem dos cadastros
@@ -77,6 +86,7 @@ export function fromApi(o: ApiOrder, l: OrderLookups = {}): ServiceOrder {
     readyAt: o.ready_at ?? null,
     // A garantia é por item entregue (RN-18) e a listagem não a traz.
     warrantyUntil: null,
+    closedAt: o.delivered_at ?? o.abandoned_at ?? o.canceled_at ?? null,
     createdAt: o.created_at,
     createdBy: '',
     // O histórico tem rota própria (listOrderStatusHistory); a listagem não o traz.

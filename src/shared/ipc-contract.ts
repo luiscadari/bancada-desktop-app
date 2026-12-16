@@ -13,6 +13,8 @@ import type {
   EquipmentType,
   GlobalSearchResult,
   NumberingStatus,
+  OrderHistoryPage,
+  OrderHistoryQuery,
   ServiceOrder,
   WarrantyInfo
 } from './domain'
@@ -110,6 +112,8 @@ export interface IpcInvokeMap {
 
   // OS na bancada-api, com número do bloco do computador (RN-04).
   'orders:list': (input: { branchId: string }) => Result<ServiceOrder[]>
+  /** Tela "Todas as OS": uma página de 100, com total sob pedido. Precisa de conexão. */
+  'orders:history': (input: OrderHistoryQuery) => Result<OrderHistoryPage>
   'orders:create': (input: CreateOrderInput) => Result<ServiceOrder>
   'orders:warranty': (input: {
     equipmentId: string
@@ -150,6 +154,7 @@ export const INVOKE_CHANNELS = [
   'equipment:create',
   'equipment-types:list',
   'orders:list',
+  'orders:history',
   'orders:create',
   'orders:warranty',
   'numbering:status',

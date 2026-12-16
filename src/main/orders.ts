@@ -1,10 +1,17 @@
 import { customerPhone, equipmentLabel } from '@shared/domain'
-import type { CreateOrderInput, GlobalSearchResult, ServiceOrder, WarrantyInfo } from '@shared/domain'
+import type {
+  CreateOrderInput,
+  GlobalSearchResult,
+  OrderHistoryPage,
+  OrderHistoryQuery,
+  ServiceOrder,
+  WarrantyInfo
+} from '@shared/domain'
 import { LOCAL_PROBLEMS, type Result } from '@shared/ipc-contract'
 import type { ApiClient } from './api/client'
 import type { SessionManager } from './api/session'
 import type { Numbering } from './numbering'
-import { fromApi, OPEN_API_STATUSES, type ApiOrder } from './orders-map'
+import { fromApi, HISTORY_API_STATUSES, type ApiOrder, type ApiStatus, OPEN_API_STATUSES } from './orders-map'
 import type { RegistryService } from './registry'
 import type { SecureStore } from './store/secure-store'
 import type { VaultData } from './store/vault'
@@ -31,6 +38,8 @@ const offlineOpen = {
 /** Páginas de 200: a fila só traz OS abertas, então 10 páginas cobrem uma loja grande. */
 const PAGE_SIZE = 200
 const MAX_PAGES = 10
+/** "Todas as OS" anda de 100 em 100: cada página completa até 100 equipamentos. */
+const HISTORY_PAGE_SIZE = 100
 /** Cadastros mudam pouco: telefone, equipamento e nomes valem 5 minutos. */
 const LOOKUP_TTL = 5 * 60_000
 const LOOKUP_CONCURRENCY = 8
@@ -88,14 +97,18 @@ export class OrdersService {
   }
 
   /** Completa as OS da API com o que a listagem não traz. Falha num cadastro → valor neutro. */
-  private async enrich(orders: ApiOrder[], me: { id: string; name: string }): Promise<ServiceOrder[]> {
+  private async enrich(
+    orders: ApiOrder[],
+    me: { id: string; name: string },
+    { phones = true } = {}
+  ): Promise<ServiceOrder[]> {
     if (orders.length === 0) return []
     const types = await this.deps.registry.listEquipmentTypes()
     const typeName = new Map(types.ok ? types.data.map((t) => [t.id, t.name]) : [])
 
-    const customerIds = [...new Set(orders.map((o) => o.customer_id))].filter(
-      (id) => !this.fresh(this.phones.get(id))
-    )
+    const customerIds = phones
+      ? [...new Set(orders.map((o) => o.customer_id))].filter((id) => !this.fresh(this.phones.get(id)))
+      : []
     const equipmentIds = [...new Set(orders.map((o) => o.equipment_id))].filter(
       (id) => !this.fresh(this.equipment.get(id))
     )
@@ -138,7 +151,15 @@ export class OrdersService {
 
   private fetchOrders(
     branchId: string,
-    query: { q?: string; status?: typeof OPEN_API_STATUSES; limit: number; cursor?: string }
+    query: {
+      q?: string
+      status?: ApiStatus[]
+      limit: number
+      cursor?: string
+      received_from?: string
+      received_to?: string
+      include_total?: boolean
+    }
   ) {
     return this.deps.sessions.authed(
       (headers) =>
@@ -169,6 +190,35 @@ export class OrdersService {
     const data = await this.enrich(items, c.user)
     this.lastQueue.set(branchId, data)
     return { ok: true, data }
+  }
+
+  /**
+   * Uma página da tela "Todas as OS". O total (uma contagem a mais na API) só é pedido na
+   * primeira página. O telefone de cada cliente não é buscado: a tabela não o mostra e
+   * seriam até 100 GETs a mais por página. Sem cache offline: é consulta, não trabalho do dia.
+   */
+  async history(input: OrderHistoryQuery): Promise<Result<OrderHistoryPage>> {
+    const c = await this.ctx()
+    if (!c) return expired
+    const q = input.q.trim()
+    const r = await this.fetchOrders(input.branchId, {
+      limit: HISTORY_PAGE_SIZE,
+      q: q || undefined,
+      status: HISTORY_API_STATUSES[input.status],
+      received_from: input.receivedFrom ?? undefined,
+      received_to: input.receivedTo ?? undefined,
+      cursor: input.cursor ?? undefined,
+      include_total: input.includeTotal || undefined
+    })
+    if (!r.ok) return r
+    return {
+      ok: true,
+      data: {
+        items: await this.enrich(r.data.items, c.user, { phones: false }),
+        nextCursor: r.data.next_cursor ?? null,
+        total: r.data.total ?? null
+      }
+    }
   }
 
   /**

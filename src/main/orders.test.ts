@@ -120,9 +120,11 @@ async function setup(routes: Routes = {}) {
   let down = false
   let blockStart = 1
   const pages = routes.pages ?? [[apiOrder()]]
+  const hits: string[] = []
   const wrapped: typeof server.fetch = async (req) => {
     const url = new URL(req.url)
     const p = url.pathname
+    hits.push(p)
     if (req.method === 'POST' && /^\/v1\/devices\/[^/]+\/number-blocks$/.test(p)) {
       if (down) throw new TypeError('fetch failed')
       const s = blockStart
@@ -154,7 +156,8 @@ async function setup(routes: Routes = {}) {
       if (routes.ordersDown || down) throw new TypeError('fetch failed')
       if (routes.ordersProblem) return routes.ordersProblem.clone()
       const i = Number(url.searchParams.get('cursor') ?? 0)
-      return json(200, { items: pages[i], next_cursor: i + 1 < pages.length ? String(i + 1) : null })
+      const total = url.searchParams.get('include_total') === 'true' ? pages.flat().length : undefined
+      return json(200, { items: pages[i], next_cursor: i + 1 < pages.length ? String(i + 1) : null, total })
     }
     if (p === '/v1/equipment/e-1/history') {
       if (down) throw new TypeError('fetch failed')
@@ -193,6 +196,7 @@ async function setup(routes: Routes = {}) {
   return {
     orders,
     seen,
+    hits,
     posts,
     changed: () => changed,
     branchId: server.BRANCH.id,
@@ -284,6 +288,68 @@ describe('OrdersService.list (fila na API)', () => {
     await s.auth.logout()
     const r = await s.orders.list(s.branchId)
     expect(r).toMatchObject({ ok: false, problem: { code: 'session_expired' } })
+  })
+})
+
+describe('OrdersService.history (tela "Todas as OS")', () => {
+  const base = { q: '', status: 'todas' as const, receivedFrom: null, receivedTo: null, cursor: null }
+
+  it('pede 100 por página, repassa filtros e devolve o total da primeira página', async () => {
+    const s = await setup({
+      pages: [
+        [apiOrder({ status: 'delivered', delivered_at: '2026-11-25T15:00:00Z' })],
+        [apiOrder({ id: 'o-2', number: 'MAT-000002', status: 'abandoned' })]
+      ]
+    })
+    const r = await s.orders.history({
+      ...base,
+      branchId: s.branchId,
+      q: '  maria ',
+      status: 'entregues',
+      receivedFrom: '2026-01-01T03:00:00.000Z',
+      receivedTo: '2026-12-01T03:00:00.000Z',
+      includeTotal: true
+    })
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.data.total).toBe(2)
+    expect(r.data.nextCursor).toBe('1')
+    expect(r.data.items[0]).toMatchObject({
+      status: 'entregue',
+      closedAt: '2026-11-25T15:00:00Z',
+      equipment: { label: 'Impressora · HP 1102' }
+    })
+    const url = s.seen[0]!
+    expect(url.searchParams.get('limit')).toBe('100')
+    expect(url.searchParams.get('q')).toBe('maria')
+    expect(url.searchParams.getAll('status')).toEqual(['delivered'])
+    expect(url.searchParams.get('received_from')).toBe('2026-01-01T03:00:00.000Z')
+    expect(url.searchParams.get('received_to')).toBe('2026-12-01T03:00:00.000Z')
+    expect(url.searchParams.get('include_total')).toBe('true')
+  })
+
+  it('nas páginas seguintes não conta de novo nem manda filtros vazios', async () => {
+    const s = await setup({ pages: [[apiOrder()], [apiOrder({ id: 'o-2', number: 'MAT-000002' })]] })
+    const r = await s.orders.history({ ...base, branchId: s.branchId, cursor: '1', includeTotal: false })
+    expect(r.ok && r.data).toMatchObject({ total: null, nextCursor: null })
+    const url = s.seen[0]!
+    expect(url.searchParams.get('cursor')).toBe('1')
+    for (const k of ['include_total', 'q', 'status', 'received_from', 'received_to']) {
+      expect(url.searchParams.has(k), k).toBe(false)
+    }
+  })
+
+  it('não busca o telefone de cada cliente: a tabela não mostra', async () => {
+    const s = await setup()
+    await s.orders.history({ ...base, branchId: s.branchId, includeTotal: true })
+    expect(s.hits).not.toContain('/v1/customers/c-1')
+    expect(s.hits).toContain('/v1/equipment/e-1')
+  })
+
+  it('sem conexão devolve o erro de rede (o histórico não fica em cache)', async () => {
+    const s = await setup({ ordersDown: true })
+    const r = await s.orders.history({ ...base, branchId: s.branchId, includeTotal: true })
+    expect(!r.ok && r.problem.code).toBe('network_error')
   })
 })
 
