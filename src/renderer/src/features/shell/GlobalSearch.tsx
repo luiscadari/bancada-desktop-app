@@ -160,7 +160,7 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
         onKeyDown={onKeyDown}
       />
       {showPanel ? (
-        <div className="animate-pop absolute top-full right-0 left-0 z-30 mt-1 max-h-[min(480px,70vh)] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface-raised p-1 shadow-overlay">
+        <div className="animate-pop absolute top-full right-0 left-0 z-30 mt-1 max-h-[min(480px,70vh)] scroll-area rounded-lg border border-line bg-surface-raised p-1 shadow-overlay">
           {search.data?.unavailable.length ? (
             <p className="px-2 py-1.5 text-caption text-ink-muted">
               Sem conexão com o servidor: parte dos resultados não aparece na busca.

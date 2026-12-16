@@ -15,7 +15,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
           <p className="mt-3 ml-1 text-ink-muted">Cada equipamento, da entrada à entrega.</p>
         </div>
       </aside>
-      <main className="flex min-h-0 flex-col overflow-y-auto">
+      <main className="scroll-area flex min-h-0 flex-col">
         <div className="my-auto w-full max-w-[400px] px-12 py-10">
           <img src={symbol} alt="" className="mb-8 size-10" />
           {children}

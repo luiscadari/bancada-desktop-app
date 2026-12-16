@@ -70,7 +70,7 @@ export function Dialog({
               <X size={18} strokeWidth={1.75} aria-hidden />
             </button>
           </header>
-          <div className="overflow-y-auto px-6 py-5">{children}</div>
+          <div className="scroll-area px-6 py-5">{children}</div>
           {footer ? (
             <footer className="flex justify-end gap-2 border-t border-line px-6 py-4">{footer}</footer>
           ) : null}
