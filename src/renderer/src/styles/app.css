@@ -76,16 +76,123 @@
 
   --shadow-overlay: 0 8px 24px rgba(28, 35, 33, 0.16), 0 1px 2px rgba(28, 35, 33, 0.12);
 
+  /*
+   * Movimento (o DS não define; são do app). Tom de bancada: rápido e firme, como ferramenta
+   * bem ajustada, sem quique. Entra desacelerando (ease-out), sai mais rápido (ease-in).
+   * Só transform e opacity. Durações em :root (--dur-*), fora do @theme.
+   */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
   --animate-spin-slow: spin 1.2s linear infinite;
   /* A luminária da placa perfurada acende uma vez ao abrir a tela de entrada. */
   --animate-lamp: lamp 900ms ease-out 250ms both;
   /* Troca de OS com ↑/↓ no pop-up: o conteúdo novo assenta de leve, para notar que mudou. */
-  --animate-peek-swap: peek-swap 180ms ease-out both;
+  --animate-peek-swap: peek-swap 180ms var(--ease-out) both;
+  --animate-fade-in: fade-in 180ms var(--ease-out) both;
+  /* Conteúdo que chega (tela nova, lista carregada): sobe 6px enquanto aparece. */
+  --animate-rise: rise 260ms var(--ease-out) both;
+  /* Algo que flutua e "pousa": pop-up central. */
+  --animate-pop: pop 180ms var(--ease-out) both;
+  --animate-slide-in-right: slide-in-right 260ms var(--ease-out) both;
+  --animate-slide-in-left: slide-in-left 260ms var(--ease-out) both;
+  /* Tela cheia sobe de baixo, como uma folha posta sobre a mesa. */
+  --animate-sheet-up: sheet-up 260ms var(--ease-out) both;
+  /* Número da OS recém-aberta: carimbo (grande → assenta). */
+  --animate-stamp: stamp 420ms var(--ease-out) 120ms both;
+  --animate-draw: draw 360ms var(--ease-out) 260ms both;
+  --animate-shake: shake 320ms var(--ease-in-out) both;
+  /* Selo de status que mudou: um anel que se abre e some, uma vez. */
+  --animate-ping-once: ping-once 700ms var(--ease-out) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
 
   @keyframes peek-swap {
     from {
       opacity: 0.35;
       transform: translateY(3px);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      opacity: 0;
+      transform: translateX(-16px);
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes stamp {
+    0% {
+      opacity: 0;
+      transform: scale(1.18);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.98);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-4px);
+    }
+    40%,
+    80% {
+      transform: translateX(4px);
+    }
+  }
+  @keyframes ping-once {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 35%, transparent);
+    }
+    to {
+      box-shadow: 0 0 0 6px transparent;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
     }
   }
 
@@ -170,12 +277,107 @@
   font-variant-numeric: tabular-nums;
 }
 
+:root {
+  --dur-fast: 120ms; /* hover, press, foco */
+  --dur-base: 180ms; /* entrar e sair */
+  --dur-slow: 260ms; /* painéis, troca de tela */
+}
+
+@layer components {
+  /*
+   * Modais e menus nativos (<dialog>, [popover]) entram e saem animados: @starting-style dá o
+   * estado inicial da entrada, e `display`/`overlay` com allow-discrete seguram o elemento na
+   * top layer até a saída terminar. A saída é mais curta e acelera (ease-in).
+   */
+  .motion-overlay {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+    transition:
+      opacity var(--dur-fast) var(--ease-in),
+      transform var(--dur-fast) var(--ease-in),
+      overlay var(--dur-fast) allow-discrete,
+      display var(--dur-fast) allow-discrete;
+  }
+  .motion-overlay:is([open], :popover-open) {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
+  }
+  /* Menu: cai 4px a partir do botão, sem escala. */
+  .motion-overlay[popover] {
+    transform: translateY(-4px);
+    @starting-style {
+      transform: translateY(-4px);
+    }
+  }
+  .motion-overlay[popover]:popover-open {
+    transform: none;
+  }
+  .motion-overlay::backdrop {
+    background-color: transparent;
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      overlay var(--dur-base) allow-discrete,
+      display var(--dur-base) allow-discrete;
+  }
+  .motion-overlay[open]::backdrop {
+    background-color: rgb(0 0 0 / 0.4);
+    @starting-style {
+      background-color: transparent;
+    }
+  }
+
+  /* Placeholder de carregamento: um brilho lento atravessa a barra, sem girar nada. */
+  .skeleton {
+    border-radius: var(--radius-sm);
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--surface-raised) 70%, transparent) 50%,
+        transparent 100%
+      )
+      0 0 / 200% 100% var(--surface-sunken);
+    animation: var(--animate-shimmer);
+  }
+
+  /* Contêiner de rolagem da tela: rolagem programática suave, sem arrastar o fundo, sem tremer quando a barra aparece. */
+  .scroll-area {
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+}
+
+/* Botões e itens clicáveis: hover e press curtos. Respondem ao gesto, então ficam em todo o app. */
+@utility press {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    filter var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton {
+    animation: none;
   }
 }

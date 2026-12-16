@@ -1,0 +1,42 @@
+import { useEffect, useState } from 'react'
+
+/** Duração da saída de modais e menus (`--dur-fast` em app.css). */
+export const EXIT_MS = 120
+
+/**
+ * Se o sistema aceita animação. Sem `matchMedia` (jsdom nos testes) responde false, para os
+ * testes verem o estado final na hora.
+ */
+export function prefersMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Rola até o elemento só o necessário para ele aparecer, suave quando o sistema permite. */
+export function revealElement(el: Element | null | undefined): void {
+  el?.scrollIntoView?.({ block: 'nearest', behavior: prefersMotion() ? 'smooth' : 'auto' })
+}
+
+/** Rola um contêiner de volta ao topo (troca de tela ou de etapa). */
+export function scrollToTop(el: Element | null | undefined): void {
+  el?.scrollTo?.({ top: 0, behavior: prefersMotion() ? 'smooth' : 'auto' })
+}
+
+/**
+ * Mantém o conteúdo montado por `ms` depois de `open` virar false, para a saída animada não
+ * mostrar uma caixa vazia. Sem animação, desmonta na hora.
+ */
+export function useExitDelay(open: boolean, ms = EXIT_MS): boolean {
+  const [mounted, setMounted] = useState(open)
+  if (open && !mounted) setMounted(true)
+  useEffect(() => {
+    if (open || !mounted) return
+    if (!prefersMotion()) {
+      setMounted(false)
+      return
+    }
+    const t = window.setTimeout(() => setMounted(false), ms)
+    return () => window.clearTimeout(t)
+  }, [open, mounted, ms])
+  return open || mounted
+}
