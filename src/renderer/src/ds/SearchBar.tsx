@@ -15,7 +15,7 @@ export function SearchBar({ shortcut = 'Ctrl K', onScan, className, ...rest }: S
       role="search"
       className={cx(
         'flex h-10 w-full max-w-[560px] items-center gap-2 rounded-md border border-line-strong bg-surface-raised px-3 text-ink-muted',
-        'focus-within:border-primary focus-within:shadow-[0_0_0_1px_var(--primary)]',
+        'focus-within:border-primary focus-within:shadow-[0_0_0_1px_var(--primary)] transition-[border-color,box-shadow] duration-(--dur-fast) ease-out',
         className
       )}
     >
@@ -33,7 +33,7 @@ export function SearchBar({ shortcut = 'Ctrl K', onScan, className, ...rest }: S
           onClick={onScan}
           title="Ler QR code da etiqueta"
           aria-label="Ler QR code da etiqueta"
-          className="inline-flex cursor-pointer rounded-sm p-1 text-ink-muted hover:bg-primary-soft hover:text-primary"
+          className="press inline-flex cursor-pointer rounded-sm p-1 text-ink-muted hover:bg-primary-soft hover:text-primary"
         >
           <Icon name="qr" size={18} />
         </button>

@@ -8,7 +8,7 @@ import { cx } from '@renderer/lib/cx'
  */
 export const controlClass = cx(
   'h-9 w-full min-w-0 rounded-md border border-line-strong bg-surface-raised px-3 text-ink',
-  'focus:border-primary focus-visible:shadow-[0_0_0_1px_var(--primary)] outline-none',
+  'focus:border-primary focus-visible:shadow-[0_0_0_1px_var(--primary)] outline-none transition-[border-color,box-shadow] duration-(--dur-fast) ease-out',
   'disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-muted',
   'aria-invalid:border-danger'
 )
@@ -33,7 +33,7 @@ function FieldShell({ label, hint, error, optional, id, className, children }: F
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="text-caption text-danger">
+        <p id={`${id}-error`} className="animate-fade-in text-caption text-danger">
           {error}
         </p>
       ) : hint ? (
