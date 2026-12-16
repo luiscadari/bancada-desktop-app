@@ -9,3 +9,4 @@ export { TextField, TextArea, SelectField, Checkbox, controlClass } from './Fiel
 export { Dialog } from './Dialog'
 export { Notice, type NoticeProps } from './Notice'
 export { Menu, MenuItem, MenuSeparator, MenuLabel } from './Menu'
+export { SkeletonTable } from './Skeleton'

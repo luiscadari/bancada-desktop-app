@@ -1,4 +1,5 @@
 import { STATUS_META, type OSStatus, type StatusTone } from '@shared/os-status'
+import { useState } from 'react'
 import { cx } from '@renderer/lib/cx'
 
 export interface StatusBadgeProps {
@@ -24,13 +25,22 @@ export const TONE_CLASSES: Record<StatusTone, string> = {
 export function StatusBadge({ status, tone, children, className }: StatusBadgeProps) {
   const meta = STATUS_META[status]
   const t = tone ?? meta.tone
+  // Quando o status muda com o selo na tela, um anel se abre uma vez: dá para notar a mudança.
+  const [prev, setPrev] = useState(status)
+  const [changes, setChanges] = useState(0)
+  if (prev !== status) {
+    setPrev(status)
+    setChanges((n) => n + 1)
+  }
   return (
     <span
+      key={changes}
       data-tone={t}
       title={meta.label}
       className={cx(
         'inline-flex h-6 items-center gap-1.5 rounded-sm px-2 text-label whitespace-nowrap',
         TONE_CLASSES[t],
+        changes > 0 && 'animate-ping-once',
         className
       )}
     >

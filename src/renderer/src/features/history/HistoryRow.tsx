@@ -42,13 +42,25 @@ interface RowProps {
   id: string
   onClick: () => void
   onKeyDown: React.KeyboardEventHandler<HTMLDivElement>
+  className?: string
+  style?: React.CSSProperties
 }
 
-export function HistoryRow({ order: o, timeZone, selected, id, onClick, onKeyDown }: RowProps) {
+export function HistoryRow({
+  order: o,
+  timeZone,
+  selected,
+  id,
+  onClick,
+  onKeyDown,
+  className,
+  style
+}: RowProps) {
   return (
     <div
       id={id}
       role="row"
+      style={style}
       tabIndex={0}
       aria-selected={selected ? true : undefined}
       onClick={onClick}
@@ -59,9 +71,11 @@ export function HistoryRow({ order: o, timeZone, selected, id, onClick, onKeyDow
       className={cx(
         GRID,
         'min-h-12 cursor-pointer items-center gap-3 border-b border-line px-4 last:border-b-0',
+        'transition-[background-color,box-shadow] duration-(--dur-fast) ease-out',
         selected
           ? 'bg-primary-soft shadow-[inset_3px_0_0_var(--primary)]'
-          : 'bg-surface-raised hover:bg-surface-sunken'
+          : 'bg-surface-raised hover:bg-surface-sunken',
+        className
       )}
     >
       <span role="cell" className="font-mono text-code" data-selectable>

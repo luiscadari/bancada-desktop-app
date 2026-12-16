@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { ServiceOrder } from '@shared/domain'
-import { Button, Notice, QueueHeader, QueueRow, QueueTable, StatusBadge } from '@renderer/ds'
+import { Button, Notice, QueueHeader, QueueRow, QueueTable, SkeletonTable, StatusBadge } from '@renderer/ds'
 import { useNow, useOrders } from '@renderer/app/queries'
 import { rolesIn, useActiveSession } from '@renderer/app/session'
 import { problemDetail } from '@renderer/lib/bridge'
 import { cx } from '@renderer/lib/cx'
 import { formatCents, formatDue } from '@renderer/lib/format'
+import { revealElement, rowEnter, scrollToTop } from '@renderer/lib/motion'
 import { useBranch } from '@renderer/features/shell/branch'
 import {
   countByFilter,
@@ -31,6 +32,7 @@ export function QueuePage() {
   const isTechnicianOnly = rolesIn(session, branch.id).every((r) => r === 'technician')
   const [filter, setFilter] = useState<QueueFilter>(isTechnicianOnly ? 'minhas' : 'abertas')
   const [activeId, setActiveId] = useState<string | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
   const openId = params.get('os')
 
   const ctx = { now, userId: session.user.id }
@@ -68,7 +70,7 @@ export function QueuePage() {
 
   useEffect(() => {
     if (!openId) return
-    document.getElementById(rowId(openId))?.scrollIntoView({ block: 'nearest' })
+    revealElement(document.getElementById(rowId(openId)))
   }, [openId])
 
   function moveFocus(delta: number) {
@@ -76,7 +78,10 @@ export function QueuePage() {
     const i = visible.findIndex((o) => o.id === activeId)
     const next = visible[Math.min(visible.length - 1, Math.max(0, i + delta))]!
     setActiveId(next.id)
-    document.getElementById(rowId(next.id))?.focus()
+    // Foco sem o salto do navegador; a linha chega à vista rolando.
+    const row = document.getElementById(rowId(next.id))
+    row?.focus({ preventScroll: true })
+    revealElement(row)
   }
 
   function onRowKeyDown(e: React.KeyboardEvent) {
@@ -118,9 +123,12 @@ export function QueuePage() {
               type="button"
               role="tab"
               aria-selected={filter === f.id}
-              onClick={() => setFilter(f.id)}
+              onClick={() => {
+                setFilter(f.id)
+                scrollToTop(listRef.current)
+              }}
               className={cx(
-                'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-[13px]',
+                'press inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-[13px]',
                 filter === f.id
                   ? 'border-primary bg-primary-soft font-medium text-primary'
                   : 'border-transparent text-ink hover:bg-surface-sunken',
@@ -133,7 +141,7 @@ export function QueuePage() {
           ))}
         </div>
 
-        <div className="mt-3 min-h-0 flex-1 overflow-y-auto pb-6">
+        <div ref={listRef} className="scroll-area mt-3 min-h-0 flex-1 pb-6">
           {orders.isError ? (
             <Notice
               tone="danger"
@@ -146,17 +154,18 @@ export function QueuePage() {
               {problemDetail(orders.error)}
             </Notice>
           ) : orders.isPending ? (
-            <p className="py-8 text-ink-muted">Carregando a fila…</p>
+            <SkeletonTable label="Carregando a fila…" />
           ) : (
             <QueueTable label={`Fila de OS: ${QUEUE_FILTERS.find((f) => f.id === filter)!.label}`}>
               <QueueHeader />
               {visible.length === 0 ? (
                 <EmptyFilter filter={filter} />
               ) : (
-                visible.map((o) => (
+                visible.map((o, i) => (
                   <QueueRow
                     key={o.id}
                     id={rowId(o.id)}
+                    {...rowEnter(i)}
                     {...rowProps(o, now, branch.timezone)}
                     selected={o.id === (openId ?? activeId)}
                     onClick={() => {

@@ -8,10 +8,11 @@ import {
   type OrderHistoryPage,
   type ServiceOrder
 } from '@shared/domain'
-import { Button, controlClass, Icon, Notice, SelectField, TextField } from '@renderer/ds'
+import { Button, controlClass, Icon, Notice, SelectField, SkeletonTable, TextField } from '@renderer/ds'
 import { useDebounced, useNow } from '@renderer/app/queries'
 import { invoke, ProblemError, problemDetail, unwrap } from '@renderer/lib/bridge'
 import { cx } from '@renderer/lib/cx'
+import { revealElement, rowEnter, scrollToTop } from '@renderer/lib/motion'
 import { useActiveSession } from '@renderer/app/session'
 import { useBranch } from '@renderer/features/shell/branch'
 import { ServiceOrderPanel } from '@renderer/features/queue/ServiceOrderPanel'
@@ -159,11 +160,11 @@ export function HistoryPage() {
   const go = (p: Pager) => {
     setPaging({ key: filterKey, pager: p })
     setActiveId(null)
-    document.getElementById('hist-lista')?.scrollTo({ top: 0 })
+    scrollToTop(document.getElementById('hist-lista'))
   }
 
   useEffect(() => {
-    if (openId) document.getElementById(rowId(openId))?.scrollIntoView({ block: 'nearest' })
+    if (openId) revealElement(document.getElementById(rowId(openId)))
   }, [openId, items])
 
   useEffect(() => {
@@ -184,7 +185,9 @@ export function HistoryPage() {
       const i = items.findIndex((o) => o.id === activeId)
       const next = items[Math.min(items.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)))]!
       setActiveId(next.id)
-      document.getElementById(rowId(next.id))?.focus()
+      const row = document.getElementById(rowId(next.id))
+      row?.focus({ preventScroll: true })
+      revealElement(row)
     } else if (e.key === 'Escape' && openId) {
       setOpen(null)
     }
@@ -287,9 +290,12 @@ export function HistoryPage() {
               type="button"
               role="tab"
               aria-selected={status === s.id}
-              onClick={() => setStatus(s.id)}
+              onClick={() => {
+                setStatus(s.id)
+                scrollToTop(document.getElementById('hist-lista'))
+              }}
               className={cx(
-                'inline-flex h-8 cursor-pointer items-center rounded-md border px-2.5 text-[13px]',
+                'press inline-flex h-8 cursor-pointer items-center rounded-md border px-2.5 text-[13px]',
                 status === s.id
                   ? 'border-primary bg-primary-soft font-medium text-primary'
                   : 'border-transparent text-ink hover:bg-surface-sunken'
@@ -300,7 +306,7 @@ export function HistoryPage() {
           ))}
         </div>
 
-        <div id="hist-lista" className="mt-3 min-h-0 flex-1 overflow-y-auto">
+        <div id="hist-lista" className="scroll-area mt-3 min-h-0 flex-1">
           {badPeriod ? (
             <Notice tone="info">A data inicial do período precisa ser anterior à final.</Notice>
           ) : query.isError ? (
@@ -317,9 +323,12 @@ export function HistoryPage() {
                 : problemDetail(query.error)}
             </Notice>
           ) : query.isPending ? (
-            <p className="py-8 text-ink-muted">Carregando as OS…</p>
+            <SkeletonTable label="Carregando as OS…" />
           ) : (
-            <div className={cx('transition-opacity', (stale || typing) && 'opacity-60')} aria-busy={stale}>
+            <div
+              className={cx('transition-opacity duration-(--dur-base)', (stale || typing) && 'opacity-60')}
+              aria-busy={stale}
+            >
               <HistoryTable label="Todas as OS">
                 {items.length === 0 ? (
                   <div role="row">
@@ -330,10 +339,11 @@ export function HistoryPage() {
                     </p>
                   </div>
                 ) : (
-                  items.map((o) => (
+                  items.map((o, i) => (
                     <HistoryRow
                       key={o.id}
                       id={rowId(o.id)}
+                      {...rowEnter(i)}
                       order={o}
                       timeZone={branch.timezone}
                       selected={o.id === (openId ?? activeId)}
