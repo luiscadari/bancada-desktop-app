@@ -9,12 +9,12 @@ import { platformOf } from './auth/device'
 import { ConnectivityMonitor } from './connectivity'
 import { createHandlers } from './handlers'
 import { broadcast, registerIpc } from './ipc'
-import { MockServiceOrders } from './mocks/service-orders'
 import { Numbering } from './numbering'
 import { OrdersService } from './orders'
 import { RegistryService } from './registry'
 import { electronEncryptor, SecureStore } from './store/secure-store'
 import { emptyVault, type VaultData } from './store/vault'
+import icon from '../../resources/icon.png?asset'
 
 const devUrl = !app.isPackaged ? process.env['ELECTRON_RENDERER_URL'] : undefined
 const rendererFile = join(__dirname, '../renderer/index.html')
@@ -27,6 +27,8 @@ function createWindow(): BrowserWindow {
     minHeight: 720,
     show: false,
     title: 'Bancada',
+    // Linux/Windows: ícone da janela, usado pelo painel/barra de tarefas (o macOS usa o do bundle).
+    ...(process.platform !== 'darwin' ? { icon } : {}),
     backgroundColor: '#f6f5f2',
     autoHideMenuBar: true,
     webPreferences: {
@@ -97,7 +99,7 @@ async function start(): Promise<void> {
   const registry = new RegistryService(client, sessions)
   const numbering = new Numbering({ client, sessions, vault })
   const orders = new OrdersService({
-    mock: new MockServiceOrders(),
+    client,
     numbering,
     registry,
     sessions,

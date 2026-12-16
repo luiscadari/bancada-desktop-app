@@ -691,6 +691,381 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customers/{customerId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerId: components["parameters"]["CustomerId"];
+            };
+            cookie?: never;
+        };
+        /** Service orders of a customer in the branches the user can access (RF-35) */
+        get: operations["getCustomerHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/equipment/{equipmentId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipmentId: components["parameters"]["EquipmentId"];
+            };
+            cookie?: never;
+        };
+        /** Service orders of an equipment with its active warranties (RF-36) */
+        get: operations["getEquipmentHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Queue and search of the branch's orders (RF-11, RF-17)
+         * @description `q` matches the order number, the customer name (accent-insensitive), a contact
+         *     phone or the equipment serial number. Results are newest first.
+         */
+        get: operations["listServiceOrders"];
+        put?: never;
+        /**
+         * Open a service order (UC-01, RN-04, RN-05)
+         * @description The number comes from the branch counter, or from a block reserved by the calling
+         *     device when `reserved_sequence` is sent. The response lists the equipment's active
+         *     warranties so the counter can offer a warranty return (UC-01 2b).
+         */
+        post: operations["openServiceOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        get: operations["getServiceOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Record diagnosis, technical report and other details (RF-12, RF-14) */
+        patch: operations["updateServiceOrder"];
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}/assignment": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Assign the technician and the priority (RF-11) */
+        patch: operations["assignServiceOrder"];
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}/transitions": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move the order through diagnosis and execution (section 8, RN-07)
+         * @description Covers the bench steps. Quotes, delivery, cancelation, abandonment and warranty
+         *     returns have their own operations.
+         */
+        post: operations["transitionServiceOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}/history": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        /** Status changes of the order, oldest first (RN-07) */
+        get: operations["listOrderStatusHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}/device-password/reveal": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show the equipment password; every access is audited (RN-31) */
+        post: operations["revealDevicePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}/quotes": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        /** Every quote version of the order (RN-11) */
+        get: operations["listQuotes"];
+        put?: never;
+        /**
+         * Start a quote draft (RF-12)
+         * @description An order has at most one draft. Prices come from the catalog unless overridden.
+         */
+        post: operations["createQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}/quotes/{quoteId}": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+                quoteId: components["parameters"]["QuoteId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the notes and items of a draft */
+        put: operations["updateQuote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}/quotes/{quoteId}/send": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+                quoteId: components["parameters"]["QuoteId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send the draft to the customer (RN-09, RN-10, RN-11)
+         * @description Sets the validity, supersedes earlier versions and moves the order to
+         *     awaiting_approval. A total within the pre-authorized amount, or a quote with nothing
+         *     to charge, is approved at once.
+         */
+        post: operations["sendQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}/quotes/{quoteId}/decision": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+                quoteId: components["parameters"]["QuoteId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record the customer's approval or rejection (UC-03, RN-10, RN-14, RN-34)
+         * @description A partial approval (`accepted_item_ids` without some optional items) creates a new
+         *     approved version with the accepted items only.
+         */
+        post: operations["decideQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}/deliver": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand the equipment back (UC-05, RN-15, RN-18, RN-31) */
+        post: operations["deliverServiceOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}/cancel": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel the order with a reason (RN-08) */
+        post: operations["cancelServiceOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}/abandon": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark the equipment as abandoned after the branch's term (RN-16) */
+        post: operations["abandonServiceOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/service-orders/{orderId}/warranty-return": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a warranty return linked to a delivered order (UC-07, RN-19)
+         * @description Opens a new order in the same branch with a draft quote holding the covered items at
+         *     no charge. Other items can be added to the draft as usual.
+         */
+        post: operations["openWarrantyReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1324,6 +1699,370 @@ export interface components {
             equipment_types_added: number;
             services_added: number;
         };
+        /** @enum {string} */
+        OrderStatus: "received" | "diagnosing" | "awaiting_approval" | "approved" | "in_progress" | "awaiting_part" | "testing" | "ready" | "awaiting_pickup" | "delivered" | "abandoned" | "canceled";
+        /** @enum {string} */
+        Priority: "low" | "normal" | "high" | "urgent";
+        /**
+         * @description Answers to the equipment type's entry checklist, by item key: a boolean for `check`
+         *     items and a string for `text` items. Required items must be answered (RN-05).
+         */
+        EntryChecklist: {
+            [key: string]: unknown;
+        };
+        ServiceOrderOpen: {
+            id?: components["schemas"]["ClientId"];
+            /**
+             * Format: int64
+             * @description A number from a block reserved by this device (RN-04). Omit to take the next one.
+             */
+            reserved_sequence?: number;
+            /** Format: uuid */
+            customer_id: string;
+            /** Format: uuid */
+            equipment_id: string;
+            reported_defect: string;
+            entry_checklist: components["schemas"]["EntryChecklist"];
+            accessories?: string;
+            /** @description Stored encrypted and erased at delivery (RN-31). */
+            device_password?: string;
+            /**
+             * Format: int64
+             * @description Amount the customer pre-authorizes without a new approval (RN-10).
+             */
+            pre_authorized_cents?: number;
+            /** Format: date-time */
+            expected_delivery_at?: string;
+            /**
+             * Format: uuid
+             * @description Required for companies; must be a requester contact (RN-34).
+             */
+            requester_contact_id?: string;
+            /** Format: uuid */
+            cost_center_id?: string;
+            /** Format: uuid */
+            technician_id?: string;
+            priority?: components["schemas"]["Priority"];
+        };
+        ServiceOrder: components["schemas"]["Timestamps"] & {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            branch_id: string;
+            /** @example MAT-000123 */
+            number: string;
+            /** Format: int64 */
+            sequence: number;
+            /** Format: uuid */
+            customer_id: string;
+            customer_name: string;
+            /** Format: uuid */
+            equipment_id: string;
+            /** Format: uuid */
+            technician_id?: string | null;
+            priority: components["schemas"]["Priority"];
+            /**
+             * Format: uuid
+             * @description Original order of a warranty return (RN-19).
+             */
+            origin_order_id?: string | null;
+            /** Format: uuid */
+            requester_contact_id?: string | null;
+            /** Format: uuid */
+            approver_contact_id?: string | null;
+            /** Format: uuid */
+            cost_center_id?: string | null;
+            status: components["schemas"]["OrderStatus"];
+            reported_defect: string;
+            diagnosis?: string | null;
+            technical_report?: string | null;
+            entry_checklist: components["schemas"]["EntryChecklist"];
+            accessories?: string | null;
+            has_device_password: boolean;
+            /** Format: int64 */
+            pre_authorized_cents?: number | null;
+            /**
+             * Format: int64
+             * @description Diagnostic fee due on the order (RN-13, RN-14).
+             */
+            diagnostic_fee_cents: number;
+            /**
+             * Format: int64
+             * @description Total of the approved quote, zero when none.
+             */
+            approved_total_cents: number;
+            /**
+             * Format: int64
+             * @description Approved total plus the diagnostic fee due.
+             */
+            amount_due_cents: number;
+            /**
+             * Format: int64
+             * @description Balance left open at delivery with the owner's authorization (RN-15).
+             */
+            open_balance_cents: number;
+            /** Format: uuid */
+            balance_authorized_by?: string | null;
+            /** Format: date-time */
+            expected_delivery_at?: string | null;
+            /**
+             * Format: date-time
+             * @description When the equipment became available for pickup (ready or awaiting_pickup).
+             */
+            ready_at?: string | null;
+            /** Format: date-time */
+            delivered_at?: string | null;
+            /** Format: date-time */
+            canceled_at?: string | null;
+            /** Format: date-time */
+            abandoned_at?: string | null;
+            cancel_reason?: string | null;
+            picked_up_by_name?: string | null;
+            picked_up_by_document?: string | null;
+        };
+        WarrantyItem: {
+            /** Format: uuid */
+            item_id: string;
+            /** Format: uuid */
+            order_id: string;
+            order_number: string;
+            kind: components["schemas"]["QuoteItemKind"];
+            description: string;
+            /** Format: date */
+            warranty_until: string;
+            /** Format: date-time */
+            delivered_at?: string | null;
+        };
+        ServiceOrderOpened: {
+            order: components["schemas"]["ServiceOrder"];
+            /** @description Items of earlier orders still under warranty for this equipment (UC-01 2b). */
+            active_warranties: components["schemas"]["WarrantyItem"][];
+        };
+        ServiceOrderList: {
+            items: components["schemas"]["ServiceOrder"][];
+            next_cursor?: string | null;
+            /** @description Orders matching the filters; present only with `include_total=true`. */
+            total?: number;
+        };
+        EquipmentHistory: {
+            items: components["schemas"]["ServiceOrder"][];
+            next_cursor?: string | null;
+            active_warranties: components["schemas"]["WarrantyItem"][];
+        };
+        /** @description Send an empty string to clear diagnosis, technical_report, accessories or device_password. */
+        ServiceOrderUpdate: {
+            diagnosis?: string;
+            technical_report?: string;
+            accessories?: string;
+            device_password?: string;
+            /** Format: date-time */
+            expected_delivery_at?: string;
+            /** Format: int64 */
+            pre_authorized_cents?: number;
+            /** Format: uuid */
+            requester_contact_id?: string;
+            /** Format: uuid */
+            cost_center_id?: string;
+        };
+        Assignment: {
+            /** Format: uuid */
+            technician_id?: string;
+            /** @description Remove the technician. */
+            unassign?: boolean;
+            priority?: components["schemas"]["Priority"];
+        };
+        Transition: {
+            /** @enum {string} */
+            to: "diagnosing" | "awaiting_pickup" | "in_progress" | "awaiting_part" | "testing" | "ready";
+            /** @description Required when the diagnosis ends without repair (diagnosing → awaiting_pickup). */
+            reason?: string;
+        };
+        StatusChange: {
+            /** Format: uuid */
+            id: string;
+            from_status?: components["schemas"]["OrderStatus"] | null;
+            to_status: components["schemas"]["OrderStatus"];
+            reason?: string | null;
+            /** Format: uuid */
+            user_id?: string | null;
+            /** Format: uuid */
+            device_id?: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        StatusChangeList: {
+            items: components["schemas"]["StatusChange"][];
+        };
+        DevicePassword: {
+            password: string;
+        };
+        /** @enum {string} */
+        QuoteStatus: "draft" | "sent" | "approved" | "rejected" | "superseded";
+        /** @enum {string} */
+        QuoteItemKind: "service" | "part";
+        /** @enum {string} */
+        DecisionChannel: "counter" | "phone" | "whatsapp" | "email" | "portal" | "pre_authorized" | "no_charge";
+        QuoteItem: {
+            /** Format: uuid */
+            id: string;
+            position: number;
+            kind: components["schemas"]["QuoteItemKind"];
+            /** Format: uuid */
+            service_id?: string | null;
+            /** Format: uuid */
+            product_id?: string | null;
+            description: string;
+            quantity: components["schemas"]["Quantity"];
+            /**
+             * Format: int64
+             * @description Catalog price when the item was quoted.
+             */
+            list_price_cents: number;
+            /** Format: int64 */
+            unit_price_cents: number;
+            /** Format: int64 */
+            discount_cents: number;
+            /** Format: int64 */
+            total_cents: number;
+            /** @description The customer may decline this item (UC-03 3b). */
+            optional: boolean;
+            warranty_days: number;
+            /**
+             * Format: date
+             * @description Set at delivery (RN-18).
+             */
+            warranty_until?: string | null;
+            /**
+             * Format: uuid
+             * @description Item of the original order covered by warranty, charged at zero (RN-19).
+             */
+            covered_item_id?: string | null;
+        };
+        QuoteItemInput: {
+            id?: components["schemas"]["ClientId"];
+            kind: components["schemas"]["QuoteItemKind"];
+            /** Format: uuid */
+            service_id?: string;
+            /** Format: uuid */
+            product_id?: string;
+            /** @description Defaults to the catalog name. */
+            description?: string;
+            /**
+             * Format: double
+             * @default 1
+             */
+            quantity: number;
+            /**
+             * Format: int64
+             * @description Defaults to the catalog price. A lower price counts as discount (RN-12).
+             */
+            unit_price_cents?: number;
+            /** Format: int64 */
+            discount_cents?: number;
+            optional?: boolean;
+            /** @description Defaults to the catalog warranty. */
+            warranty_days?: number;
+            /**
+             * Format: uuid
+             * @description Warranty item of the original order (warranty returns only).
+             */
+            covered_item_id?: string;
+        };
+        Quote: components["schemas"]["Timestamps"] & {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            order_id: string;
+            /** @description Version of the quote within the order (1, 2, ...). */
+            number: number;
+            status: components["schemas"]["QuoteStatus"];
+            notes?: string | null;
+            /** Format: int64 */
+            subtotal_cents: number;
+            /** Format: int64 */
+            discount_cents: number;
+            /** Format: int64 */
+            total_cents: number;
+            /** Format: date-time */
+            sent_at?: string | null;
+            /** Format: date-time */
+            valid_until?: string | null;
+            decision_channel?: components["schemas"]["DecisionChannel"] | null;
+            decided_by_name?: string | null;
+            /** Format: uuid */
+            decided_by_contact_id?: string | null;
+            /** Format: uuid */
+            decided_by_user_id?: string | null;
+            /** Format: date-time */
+            decided_at?: string | null;
+            rejection_reason?: string | null;
+            /** Format: uuid */
+            previous_quote_id?: string | null;
+            items: components["schemas"]["QuoteItem"][];
+        };
+        QuoteList: {
+            items: components["schemas"]["Quote"][];
+        };
+        QuoteInput: {
+            id?: components["schemas"]["ClientId"];
+            notes?: string;
+            items?: components["schemas"]["QuoteItemInput"][];
+        };
+        QuoteUpdate: {
+            notes?: string;
+            items: components["schemas"]["QuoteItemInput"][];
+        };
+        QuoteDecision: {
+            /** @enum {string} */
+            decision: "approved" | "rejected";
+            /**
+             * @description How the customer answered (the portal has its own flow).
+             * @enum {string}
+             */
+            channel: "counter" | "phone" | "whatsapp" | "email";
+            /** @description Who authorized. Required unless approver_contact_id is sent. */
+            approver_name?: string;
+            /**
+             * Format: uuid
+             * @description Required for companies; must be an approver within its limit (RN-34).
+             */
+            approver_contact_id?: string;
+            rejection_reason?: string;
+            /** @description Items the customer accepted. Omit to accept everything. */
+            accepted_item_ids?: string[];
+        };
+        OrderQuote: {
+            order: components["schemas"]["ServiceOrder"];
+            quote: components["schemas"]["Quote"];
+        };
+        Delivery: {
+            /** @description Third party who picked the equipment up (UC-05 1a). */
+            picked_up_by_name?: string;
+            picked_up_by_document?: string;
+            /** @description Owner's authorization to deliver with an open balance (RN-15). */
+            authorize_open_balance?: boolean;
+        };
+        Cancelation: {
+            reason: string;
+        };
+        Abandonment: {
+            reason?: string;
+        };
+        WarrantyReturn: {
+            id?: components["schemas"]["ClientId"];
+            /** Format: int64 */
+            reserved_sequence?: number;
+            reported_defect: string;
+            entry_checklist: components["schemas"]["EntryChecklist"];
+            accessories?: string;
+            device_password?: string;
+            /** Format: date-time */
+            expected_delivery_at?: string;
+            /** Format: uuid */
+            technician_id?: string;
+            /** @description Warranty items to cover. Omit to cover every active one. */
+            covered_item_ids?: string[];
+        };
     };
     responses: {
         /** @description Error */
@@ -1337,6 +2076,8 @@ export interface components {
         };
     };
     parameters: {
+        OrderId: string;
+        QuoteId: string;
         CustomerId: string;
         ContactId: string;
         CostCenterId: string;
@@ -2696,6 +3437,567 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NichePackResult"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getCustomerHistory: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor returned as `next_cursor` by the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                customerId: components["parameters"]["CustomerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page of orders, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOrderList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getEquipmentHistory: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor returned as `next_cursor` by the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                equipmentId: components["parameters"]["EquipmentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page of orders, newest first, and the active warranties */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentHistory"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listServiceOrders: {
+        parameters: {
+            query?: {
+                /** @description Free-text search. */
+                q?: components["parameters"]["Search"];
+                /** @description One or more statuses (repeat the parameter). */
+                status?: components["schemas"]["OrderStatus"][];
+                technician_id?: string;
+                /** @description Only orders without a technician. */
+                unassigned?: boolean;
+                customer_id?: string;
+                equipment_id?: string;
+                /** @description Only orders received (opened) at or after this instant. */
+                received_from?: string;
+                /** @description Only orders received (opened) before this instant (exclusive). */
+                received_to?: string;
+                /**
+                 * @description Also count every order that matches the filters, ignoring the cursor. Costs one
+                 *     extra query: ask for it on the first page, not on each page turn.
+                 */
+                include_total?: boolean;
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor returned as `next_cursor` by the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page of orders */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOrderList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openServiceOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceOrderOpen"];
+            };
+        };
+        responses: {
+            /** @description Opened order */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOrderOpened"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getServiceOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateServiceOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceOrderUpdate"];
+            };
+        };
+        responses: {
+            /** @description Updated order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    assignServiceOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Assignment"];
+            };
+        };
+        responses: {
+            /** @description Updated order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    transitionServiceOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Transition"];
+            };
+        };
+        responses: {
+            /** @description Updated order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listOrderStatusHistory: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Status changes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusChangeList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    revealDevicePassword: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The password */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevicePassword"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listQuotes: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Quotes, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    createQuote: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteInput"];
+            };
+        };
+        responses: {
+            /** @description Draft quote */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quote"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateQuote: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+                quoteId: components["parameters"]["QuoteId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteUpdate"];
+            };
+        };
+        responses: {
+            /** @description Updated draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quote"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    sendQuote: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+                quoteId: components["parameters"]["QuoteId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The order and the sent quote */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderQuote"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    decideQuote: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+                quoteId: components["parameters"]["QuoteId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteDecision"];
+            };
+        };
+        responses: {
+            /** @description The order and the decided quote */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderQuote"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    deliverServiceOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Delivery"];
+            };
+        };
+        responses: {
+            /** @description Delivered order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    cancelServiceOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Cancelation"];
+            };
+        };
+        responses: {
+            /** @description Canceled order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    abandonServiceOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Abandonment"];
+            };
+        };
+        responses: {
+            /** @description Abandoned order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOrder"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    openWarrantyReturn: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Branch the request acts on. */
+                "X-Branch-ID": components["parameters"]["BranchHeader"];
+            };
+            path: {
+                orderId: components["parameters"]["OrderId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WarrantyReturn"];
+            };
+        };
+        responses: {
+            /** @description The new order */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOrderOpened"];
                 };
             };
             default: components["responses"]["Problem"];

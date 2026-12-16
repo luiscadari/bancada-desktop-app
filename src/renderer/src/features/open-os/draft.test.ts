@@ -77,7 +77,15 @@ describe('Abrir OS: o que cada passo exige (RN-05)', () => {
   })
 
   it('com garantia ativa, exige a resposta "é retorno em garantia?" (UC-01, 2b)', () => {
-    const d = { ...complete(), warranty: { orderNumber: 'MAT-000101', until: '2027-01-01T00:00:00Z' } }
+    const d = {
+      ...complete(),
+      warranty: {
+        orderId: 'o-101',
+        orderNumber: 'MAT-000101',
+        until: '2027-01-01T00:00:00Z',
+        itemIds: ['i-1']
+      }
+    }
     expect(validateStep(2, d, type, NOW, TZ)).toEqual({
       warrantyReturn: 'Responda se é retorno em garantia.'
     })
