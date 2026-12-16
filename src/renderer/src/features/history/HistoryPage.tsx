@@ -141,6 +141,21 @@ export function HistoryPage() {
     setParams(next, { replace: true })
   }
 
+  const openIndex = opened ? items.findIndex((o) => o.id === opened.id) : -1
+  const siblings =
+    openIndex >= 0
+      ? {
+          index: openIndex,
+          total: items.length,
+          step: (delta: 1 | -1) => {
+            const next = items[openIndex + delta]
+            if (!next) return
+            setActiveId(next.id)
+            setOpen(next.id)
+          }
+        }
+      : null
+
   const go = (p: Pager) => {
     setPaging({ key: filterKey, pager: p })
     setActiveId(null)
@@ -181,7 +196,7 @@ export function HistoryPage() {
   const typing = q.trim() !== '' && searchTerm(q) !== term
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="relative flex h-full min-h-0">
       <section className="flex min-w-0 flex-1 flex-col px-6 pt-5" aria-labelledby="hist-titulo">
         <div>
           <h1 id="hist-titulo" className="text-title">
@@ -363,6 +378,7 @@ export function HistoryPage() {
           order={openedWithPhone}
           now={now}
           timeZone={branch.timezone}
+          siblings={siblings}
           onClose={() => {
             setActiveId(openedWithPhone.id)
             setOpen(null)

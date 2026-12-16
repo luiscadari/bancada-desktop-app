@@ -79,6 +79,15 @@
   --animate-spin-slow: spin 1.2s linear infinite;
   /* A luminária da placa perfurada acende uma vez ao abrir a tela de entrada. */
   --animate-lamp: lamp 900ms ease-out 250ms both;
+  /* Troca de OS com ↑/↓ no pop-up: o conteúdo novo assenta de leve, para notar que mudou. */
+  --animate-peek-swap: peek-swap 180ms ease-out both;
+
+  @keyframes peek-swap {
+    from {
+      opacity: 0.35;
+      transform: translateY(3px);
+    }
+  }
 
   @keyframes lamp {
     0% {

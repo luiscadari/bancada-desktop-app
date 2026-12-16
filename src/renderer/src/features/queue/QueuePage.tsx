@@ -51,6 +51,21 @@ export function QueuePage() {
     setParams(id ? { os: id } : {}, { replace: true })
   }
 
+  const openIndex = opened ? visible.findIndex((o) => o.id === opened.id) : -1
+  const siblings =
+    openIndex >= 0
+      ? {
+          index: openIndex,
+          total: visible.length,
+          step: (delta: 1 | -1) => {
+            const next = visible[openIndex + delta]
+            if (!next) return
+            setActiveId(next.id)
+            setOpen(next.id)
+          }
+        }
+      : null
+
   useEffect(() => {
     if (!openId) return
     document.getElementById(rowId(openId))?.scrollIntoView({ block: 'nearest' })
@@ -77,7 +92,7 @@ export function QueuePage() {
   }
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="relative flex h-full min-h-0">
       <section className="flex min-w-0 flex-1 flex-col px-6 pt-5" aria-labelledby="fila-titulo">
         <div className="flex items-center gap-4">
           <div className="min-w-0">
@@ -168,6 +183,7 @@ export function QueuePage() {
           order={opened}
           now={now}
           timeZone={branch.timezone}
+          siblings={siblings}
           onClose={() => {
             setActiveId(opened.id)
             setOpen(null)
