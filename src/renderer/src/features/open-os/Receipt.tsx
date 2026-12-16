@@ -10,18 +10,20 @@ export function Receipt({ order: o, timeZone }: { order: ServiceOrder; timeZone:
   const navigate = useNavigate()
   const now = useNow()
   return (
-    <div className="h-full overflow-y-auto px-8 py-8">
+    <div className="scroll-area h-full px-8 py-8">
       <div className="max-w-[640px]">
-        <p className="text-ink-muted" role="status">
+        <p className="flex items-center gap-2 text-ink-muted" role="status">
+          <DoneMark />
           OS aberta em {formatDateTime(o.createdAt, timeZone)} por {o.createdBy}.
         </p>
+        {/* O momento do balcão: o número chega como um carimbo. */}
         <p
-          className="mt-2 font-mono text-[40px] leading-[48px] font-medium tracking-[-0.01em]"
+          className="animate-stamp mt-2 w-fit origin-left font-mono text-[40px] leading-[48px] font-medium tracking-[-0.01em]"
           data-selectable
         >
           {o.number}
         </p>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="animate-rise mt-3 flex flex-wrap gap-2 [animation-delay:360ms]">
           <StatusBadge status={o.status} />
           {o.provisional ? (
             <StatusBadge status="recebida" tone="waiting">
@@ -42,7 +44,7 @@ export function Receipt({ order: o, timeZone }: { order: ServiceOrder; timeZone:
           </Notice>
         ) : null}
 
-        <dl className="mt-6 grid grid-cols-[152px_1fr] gap-x-4 gap-y-3 border-t border-line pt-6">
+        <dl className="animate-rise mt-6 grid grid-cols-[152px_1fr] gap-x-4 gap-y-3 border-t border-line pt-6 [animation-delay:420ms]">
           <dt className="text-label text-ink-muted">Cliente</dt>
           <dd>
             {o.customer.name}
@@ -73,7 +75,7 @@ export function Receipt({ order: o, timeZone }: { order: ServiceOrder; timeZone:
           ) : null}
         </dl>
 
-        <div className="mt-8 flex flex-wrap items-center gap-2">
+        <div className="animate-rise mt-8 flex flex-wrap items-center gap-2 [animation-delay:480ms]">
           <Button variant="primary" shortcut="F2" onClick={() => navigate('/os/nova', { state: {} })}>
             Abrir outra OS
           </Button>
@@ -92,5 +94,28 @@ export function Receipt({ order: o, timeZone }: { order: ServiceOrder; timeZone:
         </p>
       </div>
     </div>
+  )
+}
+
+/** Visto desenhado à mão ao abrir a OS: o traço corre uma vez e fica. */
+function DoneMark() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      aria-hidden
+      className="animate-pop size-5 flex-none rounded-full bg-primary-soft text-primary"
+    >
+      <path
+        d="M5.5 10.5l3 3 6-7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={1}
+        strokeDasharray={1}
+        className="animate-draw"
+      />
+    </svg>
   )
 }

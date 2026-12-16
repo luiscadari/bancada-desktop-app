@@ -102,7 +102,6 @@
   /* Número da OS recém-aberta: carimbo (grande → assenta). */
   --animate-stamp: stamp 420ms var(--ease-out) 120ms both;
   --animate-draw: draw 360ms var(--ease-out) 260ms both;
-  --animate-shake: shake 320ms var(--ease-in-out) both;
   /* Selo de status que mudou: um anel que se abre e some, uma vez. */
   --animate-ping-once: ping-once 700ms var(--ease-out) both;
   --animate-shimmer: shimmer 1.4s linear infinite;
@@ -167,16 +166,6 @@
     }
     to {
       stroke-dashoffset: 0;
-    }
-  }
-  @keyframes shake {
-    20%,
-    60% {
-      transform: translateX(-4px);
-    }
-    40%,
-    80% {
-      transform: translateX(4px);
     }
   }
   @keyframes ping-once {

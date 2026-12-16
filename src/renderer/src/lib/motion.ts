@@ -50,3 +50,19 @@ export function rowEnter(index: number): { className?: string; style?: React.CSS
   if (index >= STAGGER_ROWS) return {}
   return { className: 'animate-rise', style: { animationDelay: `${index * STAGGER_MS}ms` } }
 }
+
+/** Balança o elemento na horizontal, uma vez: "não foi". Sem remontar, então o foco fica. */
+export function shake(el: Element | null | undefined): void {
+  if (!el || !prefersMotion() || typeof el.animate !== 'function') return
+  el.animate(
+    [
+      { transform: 'none' },
+      { transform: 'translateX(-4px)' },
+      { transform: 'translateX(4px)' },
+      { transform: 'translateX(-3px)' },
+      { transform: 'translateX(2px)' },
+      { transform: 'none' }
+    ],
+    { duration: 320, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
+  )
+}
