@@ -7,6 +7,7 @@ import { PEEK_MODES, usePeekMode, type PeekMode } from '@renderer/app/peek-mode'
 import { cx } from '@renderer/lib/cx'
 import { formatCents, formatDateTime, formatDue } from '@renderer/lib/format'
 import { matchesHotkey } from '@renderer/lib/hotkeys'
+import { scrollToTop } from '@renderer/lib/motion'
 import { isLate, readyDays } from './filters'
 
 /** Troca o modo de exibição (lateral → centro → tela cheia) com a OS aberta. */
@@ -100,10 +101,10 @@ function SidePeek({ order: o, now, timeZone, onClose, mode, setMode, onKey }: Fr
           onClose()
         }
       }}
-      className="flex w-[360px] flex-none flex-col border-l border-line bg-surface-raised outline-none"
+      className="animate-slide-in-right flex w-[360px] flex-none flex-col border-l border-line bg-surface-raised outline-none"
     >
       <PeekHeader order={o} onClose={onClose} mode={mode} setMode={setMode} />
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+      <div key={o.id} className="scroll-area animate-peek-swap min-h-0 flex-1 px-5 py-4">
         <Alerts order={o} now={now} />
         <Facts order={o} now={now} timeZone={timeZone} />
         <Checklist order={o} />
@@ -124,6 +125,7 @@ function CenterPeek({ order: o, now, timeZone, onClose, mode, setMode, onKey, si
 
   useEffect(() => {
     body.current?.focus()
+    scrollToTop(body.current)
   }, [o.id])
 
   // Fecha o modal antes de devolver o foco à linha: com ele aberto, o resto da tela é inerte.
@@ -145,11 +147,11 @@ function CenterPeek({ order: o, now, timeZone, onClose, mode, setMode, onKey, si
         if (e.target === e.currentTarget) close()
       }}
       onKeyDown={onKey}
-      className="m-auto max-h-[calc(100vh-64px)] w-[760px] max-w-[calc(100vw-48px)] rounded-lg border border-line bg-surface-raised p-0 text-ink shadow-overlay backdrop:bg-black/40"
+      className="m-auto max-h-[calc(100vh-64px)] w-[760px] max-w-[calc(100vw-48px)] rounded-lg border border-line bg-surface-raised p-0 text-ink shadow-overlay motion-overlay"
     >
       <div className="flex max-h-[inherit] flex-col">
         <PeekHeader order={o} onClose={close} mode={mode} setMode={setMode} siblings={siblings} wide />
-        <div ref={body} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
+        <div ref={body} tabIndex={-1} className="scroll-area min-h-0 flex-1 outline-none">
           <WideBody order={o} now={now} timeZone={timeZone} />
         </div>
         <StepHint siblings={siblings} />
@@ -160,9 +162,11 @@ function CenterPeek({ order: o, now, timeZone, onClose, mode, setMode, onKey, si
 
 function FullPeek({ order: o, now, timeZone, onClose, mode, setMode, onKey, siblings }: FrameProps) {
   const ref = useRef<HTMLElement>(null)
+  const body = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     ref.current?.focus()
+    scrollToTop(body.current)
   }, [o.id])
 
   return (
@@ -177,14 +181,14 @@ function FullPeek({ order: o, now, timeZone, onClose, mode, setMode, onKey, sibl
           onClose()
         }
       }}
-      className="absolute inset-0 z-10 flex flex-col bg-surface-raised outline-none"
+      className="animate-sheet-up absolute inset-0 z-10 flex flex-col bg-surface-raised outline-none"
     >
       <div className="border-b border-line">
         <div className="mx-auto max-w-[920px]">
           <PeekHeader order={o} onClose={onClose} mode={mode} setMode={setMode} siblings={siblings} wide />
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={body} className="scroll-area min-h-0 flex-1">
         <div className="mx-auto max-w-[920px]">
           <WideBody order={o} now={now} timeZone={timeZone} />
         </div>
@@ -233,7 +237,7 @@ function StepHint({ siblings, bare = false }: { siblings?: PeekSiblings | null; 
 }
 
 const iconButton =
-  'inline-flex cursor-pointer rounded-md p-1.5 text-ink-muted hover:bg-surface-sunken hover:text-ink disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent'
+  'press inline-flex cursor-pointer rounded-md p-1.5 text-ink-muted hover:bg-surface-sunken hover:text-ink disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent'
 
 function PeekHeader({
   order: o,
