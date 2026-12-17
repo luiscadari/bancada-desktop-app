@@ -1,6 +1,7 @@
 import { customerPhone, equipmentLabel } from '@shared/domain'
 import type {
   CreateOrderInput,
+  CustomerHistoryPage,
   GlobalSearchResult,
   OrderHistoryPage,
   OrderHistoryQuery,
@@ -41,6 +42,8 @@ const PAGE_SIZE = 200
 const MAX_PAGES = 10
 /** "Todas as OS" anda de 100 em 100: cada página completa até 100 equipamentos. */
 const HISTORY_PAGE_SIZE = 100
+/** Histórico na ficha do cliente. */
+const CUSTOMER_HISTORY_PAGE_SIZE = 30
 /** Cadastros mudam pouco: telefone, equipamento e nomes valem 5 minutos. */
 const LOOKUP_TTL = 5 * 60_000
 const LOOKUP_CONCURRENCY = 8
@@ -222,6 +225,32 @@ export class OrdersService {
         items: await this.enrich(r.data.items, c.user, { phones: false }),
         nextCursor: r.data.next_cursor ?? null,
         total: r.data.total ?? null
+      }
+    }
+  }
+
+  /**
+   * OS de um cliente, mais novas primeiro, em todas as filiais que o usuário acessa (RF-35).
+   * Sem X-Branch-ID: a rota não é de uma filial. O telefone não é buscado (é o próprio cliente).
+   */
+  async customerHistory(customerId: string, cursor: string | null): Promise<Result<CustomerHistoryPage>> {
+    const c = await this.ctx()
+    if (!c) return expired
+    const r = await this.deps.sessions.authed((headers) =>
+      this.deps.client.GET('/v1/customers/{customerId}/history', {
+        params: {
+          path: { customerId },
+          query: { limit: CUSTOMER_HISTORY_PAGE_SIZE, cursor: cursor ?? undefined }
+        },
+        headers
+      })
+    )
+    if (!r.ok) return r
+    return {
+      ok: true,
+      data: {
+        items: await this.enrich(r.data.items, c.user, { phones: false }),
+        nextCursor: r.data.next_cursor ?? null
       }
     }
   }

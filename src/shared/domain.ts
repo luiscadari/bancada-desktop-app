@@ -9,8 +9,18 @@ import type { OSStatus } from './os-status'
 type Schemas = components['schemas']
 export type Customer = Schemas['Customer']
 export type CustomerCreate = Schemas['CustomerCreate']
+export type CustomerUpdate = Schemas['CustomerUpdate']
+export type CustomerType = Schemas['CustomerType']
+export type LegalBasis = Schemas['LegalBasis']
+export type Contact = Schemas['Contact']
+export type ContactInput = Schemas['ContactInput']
+export type ContactUpdate = Schemas['ContactUpdate']
+export type CostCenter = Schemas['CostCenter']
+export type CostCenterInput = Schemas['CostCenterInput']
+export type CostCenterUpdate = Schemas['CostCenterUpdate']
 export type Equipment = Schemas['Equipment']
 export type EquipmentCreate = Schemas['EquipmentCreate']
+export type EquipmentUpdate = Schemas['EquipmentUpdate']
 export type EquipmentType = Schemas['EquipmentType']
 export type ChecklistItem = Schemas['ChecklistItem']
 export type CustomField = Schemas['CustomField']
@@ -152,4 +162,16 @@ export interface OrderHistoryPage {
 export interface TechnicianOption {
   id: string
   name: string
+}
+
+/** Uma página da lista de clientes (GET /v1/customers). */
+export interface CustomerPage {
+  items: Customer[]
+  nextCursor: string | null
+}
+
+/** Uma página do histórico de OS do cliente, em todas as filiais que o usuário acessa (RF-35). */
+export interface CustomerHistoryPage {
+  items: ServiceOrder[]
+  nextCursor: string | null
 }

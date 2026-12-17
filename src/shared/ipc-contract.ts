@@ -5,11 +5,21 @@
  */
 import type { components } from './api-types'
 import type {
+  Contact,
+  ContactInput,
+  ContactUpdate,
+  CostCenter,
+  CostCenterInput,
+  CostCenterUpdate,
   CreateOrderInput,
   Customer,
   CustomerCreate,
+  CustomerHistoryPage,
+  CustomerPage,
+  CustomerUpdate,
   Equipment,
   EquipmentCreate,
+  EquipmentUpdate,
   EquipmentType,
   GlobalSearchResult,
   NumberingStatus,
@@ -107,8 +117,28 @@ export interface IpcInvokeMap {
   'customers:search': (input: { q: string }) => Result<Customer[]>
   'customers:create': (input: CustomerCreate) => Result<Customer>
   'customers:get': (input: { id: string }) => Result<Customer>
+  /** Tela Clientes: página de 50 por nome, CPF/CNPJ, telefone ou e-mail; `q` vazio lista todos. */
+  'customers:list': (input: { q: string; cursor: string | null }) => Result<CustomerPage>
+  'customers:update': (input: { id: string; patch: CustomerUpdate }) => Result<Customer>
+  /** OS do cliente em todas as filiais que o usuário acessa, mais novas primeiro (RF-35). */
+  'customers:history': (input: { customerId: string; cursor: string | null }) => Result<CustomerHistoryPage>
+  'contacts:create': (input: { customerId: string; contact: ContactInput }) => Result<Contact>
+  'contacts:update': (input: {
+    customerId: string
+    contactId: string
+    patch: ContactUpdate
+  }) => Result<Contact>
+  'contacts:delete': (input: { customerId: string; contactId: string }) => Result<null>
+  /** Setores (centros de custo) de cliente PJ (RF-45, RN-34). */
+  'cost-centers:create': (input: { customerId: string; costCenter: CostCenterInput }) => Result<CostCenter>
+  'cost-centers:update': (input: {
+    customerId: string
+    costCenterId: string
+    patch: CostCenterUpdate
+  }) => Result<CostCenter>
   'equipment:list': (input: { customerId: string }) => Result<Equipment[]>
   'equipment:create': (input: EquipmentCreate) => Result<Equipment>
+  'equipment:update': (input: { id: string; patch: EquipmentUpdate }) => Result<Equipment>
   'equipment-types:list': () => Result<EquipmentType[]>
 
   // OS na bancada-api, com número do bloco do computador (RN-04).
@@ -153,8 +183,17 @@ export const INVOKE_CHANNELS = [
   'customers:search',
   'customers:create',
   'customers:get',
+  'customers:list',
+  'customers:update',
+  'customers:history',
+  'contacts:create',
+  'contacts:update',
+  'contacts:delete',
+  'cost-centers:create',
+  'cost-centers:update',
   'equipment:list',
   'equipment:create',
+  'equipment:update',
   'equipment-types:list',
   'orders:list',
   'orders:history',

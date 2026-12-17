@@ -164,6 +164,11 @@ async function setup(routes: Routes = {}) {
       if (down) throw new TypeError('fetch failed')
       return json(200, { items: [], next_cursor: null, active_warranties: routes.warranties ?? [] })
     }
+    if (p === '/v1/customers/c-1/history') {
+      seen.push(url)
+      if (down) throw new TypeError('fetch failed')
+      return json(200, { items: [apiOrder({ branch_id: 'b-2', status: 'delivered' })], next_cursor: 'n2' })
+    }
     if (down) throw new TypeError('fetch failed')
     if (p === '/v1/customers/c-1') return json(200, customer)
     if (p === '/v1/equipment/e-1') return json(200, equipment)
@@ -519,5 +524,31 @@ describe('OrdersService.warranty (aviso de garantia, UC-01 2b)', () => {
   it('sem garantia ativa, não avisa', async () => {
     const s = await setup()
     expect(await s.orders.warranty('e-1', null)).toEqual({ ok: true, data: null })
+  })
+})
+
+describe('OrdersService.customerHistory (ficha do cliente, RF-35)', () => {
+  it('traz as OS do cliente de outras filiais, com equipamento e cursor, sem buscar telefone', async () => {
+    const s = await setup()
+    const r = await s.orders.customerHistory('c-1', 'n1')
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.data.nextCursor).toBe('n2')
+    expect(r.data.items[0]).toMatchObject({
+      branchId: 'b-2',
+      status: 'entregue',
+      equipment: { label: 'Impressora · HP 1102', serialNumber: 'SN-A' }
+    })
+    const url = s.seen.at(-1)!
+    expect(url.searchParams.get('cursor')).toBe('n1')
+    expect(url.searchParams.get('limit')).toBe('30')
+    expect(s.hits).not.toContain('/v1/customers/c-1')
+  })
+
+  it('sem rede, devolve o erro de rede', async () => {
+    const s = await setup()
+    s.offline()
+    const r = await s.orders.customerHistory('c-1', null)
+    expect(r).toMatchObject({ ok: false, problem: { code: 'network_error' } })
   })
 })

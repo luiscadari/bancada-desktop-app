@@ -1,8 +1,26 @@
-import type { Customer, CustomerCreate, Equipment, EquipmentCreate, EquipmentType } from '@shared/domain'
+import type {
+  Contact,
+  ContactInput,
+  ContactUpdate,
+  CostCenter,
+  CostCenterInput,
+  CostCenterUpdate,
+  Customer,
+  CustomerCreate,
+  CustomerPage,
+  CustomerUpdate,
+  Equipment,
+  EquipmentCreate,
+  EquipmentType,
+  EquipmentUpdate
+} from '@shared/domain'
 import { uuidv7 } from '@shared/ids'
 import type { Result } from '@shared/ipc-contract'
 import type { ApiClient } from './api/client'
 import type { SessionManager } from './api/session'
+
+/** Tamanho da página da tela Clientes. */
+export const CUSTOMER_PAGE_SIZE = 50
 
 const map = <A, B>(r: Result<A>, fn: (a: A) => B): Result<B> => (r.ok ? { ok: true, data: fn(r.data) } : r)
 
@@ -30,6 +48,89 @@ export class RegistryService {
   createCustomer(input: CustomerCreate): Promise<Result<Customer>> {
     const body: CustomerCreate = { ...input, id: input.id ?? uuidv7() }
     return this.sessions.authed((headers) => this.client.POST('/v1/customers', { body, headers }))
+  }
+
+  /** Tela Clientes: uma página, com cursor para a próxima. */
+  listCustomers(q: string, cursor: string | null): Promise<Result<CustomerPage>> {
+    return this.sessions
+      .authed((headers) =>
+        this.client.GET('/v1/customers', {
+          params: {
+            query: { q: q.trim() || undefined, limit: CUSTOMER_PAGE_SIZE, cursor: cursor ?? undefined }
+          },
+          headers
+        })
+      )
+      .then((r) => map(r, (d) => ({ items: d.items, nextCursor: d.next_cursor ?? null })))
+  }
+
+  /** PATCH: string vazia limpa documento ou observações. */
+  updateCustomer(id: string, patch: CustomerUpdate): Promise<Result<Customer>> {
+    return this.sessions.authed((headers) =>
+      this.client.PATCH('/v1/customers/{customerId}', {
+        params: { path: { customerId: id } },
+        body: patch,
+        headers
+      })
+    )
+  }
+
+  createContact(customerId: string, contact: ContactInput): Promise<Result<Contact>> {
+    const body: ContactInput = { ...contact, id: contact.id ?? uuidv7() }
+    return this.sessions.authed((headers) =>
+      this.client.POST('/v1/customers/{customerId}/contacts', {
+        params: { path: { customerId } },
+        body,
+        headers
+      })
+    )
+  }
+
+  /** `approval_limit_cents: -1` remove o limite; string vazia limpa telefone ou e-mail. */
+  updateContact(customerId: string, contactId: string, patch: ContactUpdate): Promise<Result<Contact>> {
+    return this.sessions.authed((headers) =>
+      this.client.PATCH('/v1/customers/{customerId}/contacts/{contactId}', {
+        params: { path: { customerId, contactId } },
+        body: patch,
+        headers
+      })
+    )
+  }
+
+  deleteContact(customerId: string, contactId: string): Promise<Result<null>> {
+    return this.sessions
+      .authed((headers) =>
+        this.client.DELETE('/v1/customers/{customerId}/contacts/{contactId}', {
+          params: { path: { customerId, contactId } },
+          headers
+        })
+      )
+      .then((r) => map(r, () => null))
+  }
+
+  createCostCenter(customerId: string, costCenter: CostCenterInput): Promise<Result<CostCenter>> {
+    const body: CostCenterInput = { ...costCenter, id: costCenter.id ?? uuidv7() }
+    return this.sessions.authed((headers) =>
+      this.client.POST('/v1/customers/{customerId}/cost-centers', {
+        params: { path: { customerId } },
+        body,
+        headers
+      })
+    )
+  }
+
+  updateCostCenter(
+    customerId: string,
+    costCenterId: string,
+    patch: CostCenterUpdate
+  ): Promise<Result<CostCenter>> {
+    return this.sessions.authed((headers) =>
+      this.client.PATCH('/v1/customers/{customerId}/cost-centers/{costCenterId}', {
+        params: { path: { customerId, costCenterId } },
+        body: patch,
+        headers
+      })
+    )
   }
 
   getCustomer(id: string): Promise<Result<Customer>> {
@@ -66,6 +167,17 @@ export class RegistryService {
   createEquipment(input: EquipmentCreate): Promise<Result<Equipment>> {
     const body: EquipmentCreate = { ...input, id: input.id ?? uuidv7() }
     return this.sessions.authed((headers) => this.client.POST('/v1/equipment', { body, headers }))
+  }
+
+  /** PATCH: string vazia limpa marca, modelo, série ou observações; `attributes` substitui tudo. */
+  updateEquipment(id: string, patch: EquipmentUpdate): Promise<Result<Equipment>> {
+    return this.sessions.authed((headers) =>
+      this.client.PATCH('/v1/equipment/{equipmentId}', {
+        params: { path: { equipmentId: id } },
+        body: patch,
+        headers
+      })
+    )
   }
 
   private types: { at: number; items: EquipmentType[] } | null = null

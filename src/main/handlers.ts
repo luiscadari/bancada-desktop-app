@@ -35,8 +35,19 @@ export function createHandlers({ auth, connectivity, registry, orders, numbering
     'customers:search': ({ q }) => registry.searchCustomers(q),
     'customers:create': (input) => registry.createCustomer(input),
     'customers:get': ({ id }) => registry.getCustomer(id),
+    'customers:list': ({ q, cursor }) => registry.listCustomers(q, cursor),
+    'customers:update': ({ id, patch }) => registry.updateCustomer(id, patch),
+    'customers:history': ({ customerId, cursor }) => orders.customerHistory(customerId, cursor),
+    'contacts:create': ({ customerId, contact }) => registry.createContact(customerId, contact),
+    'contacts:update': ({ customerId, contactId, patch }) =>
+      registry.updateContact(customerId, contactId, patch),
+    'contacts:delete': ({ customerId, contactId }) => registry.deleteContact(customerId, contactId),
+    'cost-centers:create': ({ customerId, costCenter }) => registry.createCostCenter(customerId, costCenter),
+    'cost-centers:update': ({ customerId, costCenterId, patch }) =>
+      registry.updateCostCenter(customerId, costCenterId, patch),
     'equipment:list': ({ customerId }) => registry.listEquipment(customerId),
     'equipment:create': (input) => registry.createEquipment(input),
+    'equipment:update': ({ id, patch }) => registry.updateEquipment(id, patch),
     'equipment-types:list': () => registry.listEquipmentTypes(),
 
     'orders:list': ({ branchId }) => orders.list(branchId),
