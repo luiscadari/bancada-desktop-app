@@ -14,3 +14,8 @@ export function uuidv7(now: number = Date.now()): string {
 }
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+
+/** Id que pode ir num caminho da API. Vindo do renderer, é conferido antes de virar URL. */
+export function isUuid(value: unknown): value is string {
+  return typeof value === 'string' && UUID_RE.test(value.toLowerCase())
+}

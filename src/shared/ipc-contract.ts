@@ -266,6 +266,11 @@ export const LOCAL_PROBLEMS = {
     code: 'device_not_registered',
     detail: 'Este computador ainda não foi registrado numa filial. Saia e entre de novo para registrá-lo.'
   },
+  invalidId: {
+    status: 400,
+    code: 'invalid_id',
+    detail: 'Este cadastro não foi encontrado. Volte à lista e abra de novo.'
+  },
   unexpected: {
     status: 0,
     code: 'unexpected',
