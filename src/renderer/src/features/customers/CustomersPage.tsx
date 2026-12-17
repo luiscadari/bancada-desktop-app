@@ -69,7 +69,9 @@ export function CustomersPage() {
     return () => io.disconnect()
   }, [hasNextPage, isFetchingNextPage, fetchNextPage, items.length])
 
+  const newCustomer = () => navigate(`/clientes/novo${term ? `?q=${encodeURIComponent(term)}` : ''}`)
   useHotkey('/', () => searchRef.current?.focus(), { allowInInputs: false })
+  useHotkey('F3', newCustomer, { enabled: canEdit })
 
   const open = (id: string) => navigate(`/clientes/${id}`)
 
@@ -96,6 +98,11 @@ export function CustomersPage() {
           </h1>
           <p className="text-ink-muted">Cadastros compartilhados por todas as filiais.</p>
         </div>
+        {canEdit ? (
+          <Button variant="primary" shortcut="F3" onClick={newCustomer}>
+            Novo cliente
+          </Button>
+        ) : null}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -209,10 +216,10 @@ function emptyText(term: string, kind: KindFilter, loaded: number, canEdit: bool
   }
   if (term) {
     return canEdit
-      ? `Nenhum cliente com “${term}”. Confira a grafia ou cadastre na abertura de uma OS.`
+      ? `Nenhum cliente com “${term}”. Confira a grafia ou cadastre com Novo cliente (F3).`
       : `Nenhum cliente com “${term}”. Confira a grafia ou tente o telefone.`
   }
   return canEdit
-    ? 'Nenhum cliente cadastrado ainda. Cadastre na abertura de uma OS.'
+    ? 'Nenhum cliente cadastrado ainda. Use Novo cliente (F3) ou cadastre na abertura de uma OS.'
     : 'Nenhum cliente cadastrado ainda.'
 }

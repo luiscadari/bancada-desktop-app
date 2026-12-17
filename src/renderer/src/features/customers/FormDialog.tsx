@@ -74,7 +74,14 @@ export function FormDialog<T>(p: Props<T>) {
         </>
       }
     >
-      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <form
+        id={formId}
+        onSubmit={submit}
+        // Mexeu num campo: os avisos antigos saem; voltam no próximo salvar se ainda valerem.
+        onChange={() => setErrors((e) => (Object.keys(e).length ? {} : e))}
+        noValidate
+        className="flex flex-col gap-4"
+      >
         {problem && !problem.errors?.length ? <Notice tone="danger">{problem.detail}</Notice> : null}
         {p.children(errors, api)}
       </form>

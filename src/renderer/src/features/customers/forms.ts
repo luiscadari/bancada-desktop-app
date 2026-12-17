@@ -9,6 +9,7 @@ import type {
   CostCenter,
   CostCenterUpdate,
   Customer,
+  CustomerCreate,
   CustomerType,
   CustomerUpdate,
   CustomField,
@@ -17,7 +18,7 @@ import type {
   LegalBasis
 } from '@shared/domain'
 import { formatCents, onlyDigits, parseMoney } from '@renderer/lib/format'
-import { documentError } from './customers'
+import { documentError, isValidCnpj, isValidCpf } from './customers'
 
 export type Errors = Record<string, string>
 
@@ -250,4 +251,54 @@ export function attrText(f: CustomField, v: unknown): string | null {
     return `${d}/${m}/${y}`
   }
   return String(v)
+}
+
+// ── Cadastro completo ──────────────────────────────────────────────────────
+
+export interface NewContact extends ContactForm {
+  /** UUIDv7 gerado no app: reenviar não duplica (ADR-03). */
+  id: string
+}
+
+/** Erros do cadastro: os do cliente por campo e os de cada contato como `contacts.<i>.<campo>`. */
+export function validateNewCustomer(f: CustomerForm, contacts: NewContact[]): Errors {
+  const e: Errors = { ...validateCustomer(f) }
+  contacts.forEach((c, i) => {
+    for (const [k, v] of Object.entries(validateContact(c))) e[`contacts.${i}.${k}`] = v
+  })
+  if (!contacts.some((c) => c.phone.trim() || c.email.trim())) {
+    e.contacts = 'Informe um telefone ou um e-mail em algum contato, para avisar o cliente.'
+  }
+  if (contacts.filter((c) => c.isPrimary).length > 1) e.contacts = 'Marque só um contato como principal.'
+  return e
+}
+
+export function newCustomerInput(id: string, f: CustomerForm, contacts: NewContact[]): CustomerCreate {
+  const doc = onlyDigits(f.document)
+  return {
+    id,
+    type: f.type,
+    name: f.name.trim(),
+    ...(doc ? { document: doc } : {}),
+    ...(f.notes.trim() ? { notes: f.notes.trim() } : {}),
+    legal_basis: f.legalBasis,
+    consents: { whatsapp: f.whatsapp, email: f.email },
+    contacts: contacts.map((c) => contactInput(c, c.id))
+  }
+}
+
+/**
+ * O que veio da busca da lista vira o primeiro dado do cadastro: CPF/CNPJ se os dígitos
+ * verificadores baterem (um celular também tem 11 dígitos), telefone se for outro número,
+ * senão o nome.
+ */
+export function guessFromSearch(q: string): { name?: string; document?: string; phone?: string } {
+  const t = q.trim()
+  if (!t) return {}
+  const d = onlyDigits(t)
+  if (d.length >= 8 && d.length === t.replace(/[\s().\-/]/g, '').length) {
+    if ((d.length === 14 && isValidCnpj(d)) || (d.length === 11 && isValidCpf(d))) return { document: d }
+    return { phone: t }
+  }
+  return { name: t }
 }

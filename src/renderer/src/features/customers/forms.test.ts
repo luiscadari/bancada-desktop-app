@@ -11,8 +11,12 @@ import {
   customerPatch,
   equipmentForm,
   equipmentPatch,
+  guessFromSearch,
+  newCustomerInput,
   validateContact,
-  validateCustomer
+  validateCustomer,
+  validateNewCustomer,
+  type NewContact
 } from './forms'
 
 const customer = {
@@ -129,5 +133,53 @@ describe('equipamento', () => {
     expect(equipmentPatch(e, equipmentForm(e, 't'), { paginas: 1300, wifi: false })).toEqual({
       attributes: { paginas: 1300, wifi: false }
     })
+  })
+})
+
+describe('cadastro completo', () => {
+  const contato = (over: Partial<NewContact> = {}): NewContact => ({
+    ...contactForm(),
+    id: 'ct-1',
+    name: 'Paula',
+    phone: '(19) 99999-0002',
+    isPrimary: true,
+    ...over
+  })
+
+  it('exige um jeito de avisar e um só principal', () => {
+    const f = { ...customerForm(), name: 'Gráfica', type: 'company' as const }
+    expect(validateNewCustomer(f, [contato()])).toEqual({})
+    expect(validateNewCustomer(f, [contato({ phone: '' })]).contacts).toMatch(/telefone ou um e-mail/)
+    expect(validateNewCustomer(f, [contato(), contato({ id: 'ct-2' })]).contacts).toMatch(/só um/)
+    expect(validateNewCustomer(f, [contato({ name: '' })])).toHaveProperty(['contacts.0.name'])
+  })
+
+  it('monta o POST com documento sem máscara e os ids dos contatos', () => {
+    const f = { ...customerForm(), name: ' Maria ', document: '529.982.247-25', whatsapp: true }
+    expect(newCustomerInput('c-1', f, [contato()])).toEqual({
+      id: 'c-1',
+      type: 'individual',
+      name: 'Maria',
+      document: '52998224725',
+      legal_basis: 'contract',
+      consents: { whatsapp: true, email: false },
+      contacts: [
+        {
+          id: 'ct-1',
+          name: 'Paula',
+          phone: '(19) 99999-0002',
+          is_primary: true,
+          is_requester: false,
+          is_approver: false
+        }
+      ]
+    })
+  })
+
+  it('aproveita o que foi buscado na lista', () => {
+    expect(guessFromSearch('Maria')).toEqual({ name: 'Maria' })
+    expect(guessFromSearch('529.982.247-25')).toEqual({ document: '52998224725' })
+    expect(guessFromSearch('(19) 99999-0002')).toEqual({ phone: '(19) 99999-0002' })
+    expect(guessFromSearch(' ')).toEqual({})
   })
 })
