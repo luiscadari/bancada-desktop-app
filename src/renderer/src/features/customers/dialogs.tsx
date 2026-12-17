@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Contact, CostCenter, Customer, Equipment, EquipmentType } from '@shared/domain'
 import { uuidv7 } from '@shared/ids'
-import { Button, Checkbox, Notice, SelectField, TextArea, TextField } from '@renderer/ds'
+import { Button, Checkbox, Dialog, Notice, SelectField, TextArea, TextField } from '@renderer/ds'
 import { invoke } from '@renderer/lib/bridge'
 import { CustomFieldInput } from '@renderer/features/open-os/EquipmentStep'
 import { CustomerFields } from './CustomerFields'
@@ -86,12 +86,16 @@ export function ContactDialog({
   const [form, setForm] = useState(() => contactForm(contact))
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const removeRef = useRef<HTMLButtonElement>(null)
   const set = (p: Partial<typeof form>) => setForm((f) => ({ ...f, ...p }))
   const company = customer.type === 'company'
 
   async function remove() {
-    if (!contact) return
+    if (!contact || deleting) return
+    setDeleting(true)
     const r = await invoke('contacts:delete', { customerId: customer.id, contactId: contact.id })
+    setDeleting(false)
     if (r.ok) onSaved()
     else setDeleteError(r.problem.detail)
   }
@@ -99,9 +103,7 @@ export function ContactDialog({
   return (
     <FormDialog
       title={contact ? `Editar contato ${contact.name}` : 'Novo contato'}
-      description={
-        company ? 'Quem leva o equipamento e quem aprova orçamentos pela empresa (RN-34).' : undefined
-      }
+      description={company ? 'Quem leva o equipamento e quem aprova orçamentos pela empresa.' : undefined}
       submitLabel={contact ? 'Salvar contato' : 'Adicionar contato'}
       onClose={onClose}
       validate={() => validateContact(form)}
@@ -118,16 +120,24 @@ export function ContactDialog({
         contact && !contact.is_primary ? (
           confirmDelete ? (
             <span className="flex items-center gap-2">
-              <span className="text-[13px]">Remover {contact.name}?</span>
-              <Button size="sm" variant="danger" onClick={() => void remove()}>
-                Remover
+              <span className="whitespace-nowrap">Remover mesmo?</span>
+              <Button size="sm" variant="danger" autoFocus disabled={deleting} onClick={() => void remove()}>
+                {deleting ? 'Removendo…' : 'Remover'}
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(false)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={deleting}
+                onClick={() => {
+                  setConfirmDelete(false)
+                  requestAnimationFrame(() => removeRef.current?.focus())
+                }}
+              >
                 Não
               </Button>
             </span>
           ) : (
-            <Button variant="ghost" onClick={() => setConfirmDelete(true)}>
+            <Button ref={removeRef} variant="ghost" onClick={() => setConfirmDelete(true)}>
               Remover contato
             </Button>
           )
@@ -224,7 +234,7 @@ export function CostCenterDialog({
   return (
     <FormDialog
       title={costCenter ? `Editar setor ${costCenter.name}` : 'Novo setor'}
-      description="Departamento da empresa a cobrar pela OS (RF-45)."
+      description="Departamento da empresa a cobrar pela OS."
       submitLabel={costCenter ? 'Salvar setor' : 'Adicionar setor'}
       width={440}
       onClose={onClose}
@@ -298,20 +308,21 @@ export function EquipmentDialog({
 
   if (!options.length) {
     return (
-      <FormDialog
-        title="Novo equipamento"
-        submitLabel="Fechar"
+      <Dialog
+        open
         onClose={onClose}
-        validate={() => ({})}
-        save={() => null}
-        onSaved={onClose}
+        title="Novo equipamento"
+        width={440}
+        footer={
+          <Button variant="primary" onClick={onClose}>
+            Entendi
+          </Button>
+        }
       >
-        {() => (
-          <Notice tone="danger">
-            A conta não tem tipos de equipamento ativos. Peça ao dono para cadastrar os tipos (Configurações).
-          </Notice>
-        )}
-      </FormDialog>
+        <Notice tone="info">
+          A conta não tem tipos de equipamento ativos. Peça ao dono para cadastrar os tipos em Configurações.
+        </Notice>
+      </Dialog>
     )
   }
 

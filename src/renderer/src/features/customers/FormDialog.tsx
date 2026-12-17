@@ -23,8 +23,8 @@ interface Props<T> {
 }
 
 /**
- * Formulário em modal: Enter salva, Esc fecha, e o erro da API aparece no campo quando ela
- * aponta um campo, senão no topo. Monte só quando aberto (o estado nasce do registro).
+ * Formulário em modal: Enter salva, Esc fecha. O erro da API aparece sempre no topo (ela pode
+ * apontar um campo que o formulário não mostra) e também no campo, quando ele está na tela. Monte só quando aberto (o estado nasce do registro).
  */
 export function FormDialog<T>(p: Props<T>) {
   const formId = useId()
@@ -82,7 +82,7 @@ export function FormDialog<T>(p: Props<T>) {
         noValidate
         className="flex flex-col gap-4"
       >
-        {problem && !problem.errors?.length ? <Notice tone="danger">{problem.detail}</Notice> : null}
+        {problem ? <Notice tone="danger">{problem.detail}</Notice> : null}
         {p.children(errors, api)}
       </form>
     </Dialog>

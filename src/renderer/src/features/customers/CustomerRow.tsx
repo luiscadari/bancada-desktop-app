@@ -39,7 +39,7 @@ export function CustomerAvatar({ customer, size = 'sm' }: { customer: Customer; 
       className={cx(
         'inline-flex flex-none items-center justify-center bg-primary-soft font-semibold text-primary',
         customer.type === 'company' ? 'rounded-md' : 'rounded-full',
-        size === 'lg' ? 'size-12 text-heading' : 'size-8 text-[12px]'
+        size === 'lg' ? 'size-12 text-heading' : 'size-8 text-caption'
       )}
     >
       {initials(customer.name)}
@@ -66,7 +66,10 @@ export function CustomerRow({ customer: c, id, selected, onOpen, onKeyDown }: Ro
       aria-selected={selected ? true : undefined}
       onClick={onOpen}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') onOpen()
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onOpen()
+        }
         onKeyDown(e)
       }}
       className={cx(

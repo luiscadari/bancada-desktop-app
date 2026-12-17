@@ -43,7 +43,7 @@ export function CustomerDetailPage() {
     <div className="flex h-full min-h-0 flex-col">
       <div className="px-6 pt-4">
         <Button variant="ghost" size="sm" onClick={back} className="-ml-2.5">
-          <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Clientes
+          <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Voltar para Clientes
         </Button>
       </div>
       {query.isError ? (
@@ -101,9 +101,20 @@ function CustomerDetail({ customer: c }: { customer: NonNullable<ReturnType<type
   const openOs = () => navigate('/os/nova', { state: { customerId: c.id } satisfies OpenOsLocationState })
 
   function onTabKey(e: React.KeyboardEvent) {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
     const i = tabs.findIndex((t) => t.id === tab)
-    const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length]!
+    const target =
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? tabs.length - 1
+          : e.key === 'ArrowRight'
+            ? (i + 1) % tabs.length
+            : e.key === 'ArrowLeft'
+              ? (i - 1 + tabs.length) % tabs.length
+              : null
+    if (target === null) return
+    e.preventDefault()
+    const next = tabs[target]!
     setTab(next.id)
     document.getElementById(`aba-${next.id}`)?.focus()
   }
@@ -153,6 +164,7 @@ function CustomerDetail({ customer: c }: { customer: NonNullable<ReturnType<type
               aria-controls="ficha-painel"
               tabIndex={tab === t.id ? 0 : -1}
               onClick={() => setTab(t.id)}
+              aria-label={count[t.id] ? `${t.label}, ${count[t.id]}` : undefined}
               className={cx(
                 '-mb-px inline-flex h-10 cursor-pointer items-center gap-1.5 border-b-2 px-3',
                 tab === t.id
@@ -162,7 +174,10 @@ function CustomerDetail({ customer: c }: { customer: NonNullable<ReturnType<type
             >
               {t.label}
               {count[t.id] ? (
-                <span className="tabular rounded-full bg-surface-sunken px-1.5 text-caption text-ink-muted">
+                <span
+                  aria-hidden
+                  className="tabular rounded-full bg-surface-sunken px-1.5 text-caption text-ink-muted"
+                >
                   {count[t.id]}
                 </span>
               ) : null}
@@ -173,6 +188,7 @@ function CustomerDetail({ customer: c }: { customer: NonNullable<ReturnType<type
         <div
           id="ficha-painel"
           role="tabpanel"
+          tabIndex={0}
           aria-labelledby={`aba-${tab}`}
           className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-8"
         >

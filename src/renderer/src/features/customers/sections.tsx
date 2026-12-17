@@ -47,7 +47,7 @@ function EditButton({ label, onClick }: { label: string; onClick: () => void }) 
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="inline-flex size-8 flex-none cursor-pointer items-center justify-center rounded-md text-ink-muted hover:bg-surface-sunken hover:text-ink"
+      className="inline-flex size-9 flex-none cursor-pointer items-center justify-center rounded-md text-ink-muted hover:bg-surface-sunken hover:text-ink"
     >
       <Pencil size={16} strokeWidth={1.75} aria-hidden />
     </button>
@@ -74,6 +74,8 @@ const Item = ({ children, muted }: { children: React.ReactNode; muted?: boolean 
 const Empty = ({ children }: { children: React.ReactNode }) => (
   <p className="rounded-lg border border-dashed border-line-strong px-4 py-6 text-ink-muted">{children}</p>
 )
+
+const isOffline = (e: unknown) => e instanceof ProblemError && e.problem.code === 'network_error'
 
 // ── Dados ──────────────────────────────────────────────────────────────────
 
@@ -203,17 +205,26 @@ export function ContactsSection({ customer: c, canEdit }: SectionProps) {
 export function CostCentersSection({ customer: c, canEdit }: SectionProps) {
   const refresh = useRefreshCustomer()
   const [editing, setEditing] = useState<CostCenter | 'new' | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ text: string; offline: boolean } | null>(null)
+  const [toggling, setToggling] = useState<string | null>(null)
 
   async function toggle(cc: CostCenter) {
+    if (toggling) return
     setError(null)
+    setToggling(cc.id)
     const r = await invoke('cost-centers:update', {
       customerId: c.id,
       costCenterId: cc.id,
       patch: { active: !cc.active }
     })
+    setToggling(null)
     if (r.ok) refresh(c.id)
-    else setError(r.problem.detail)
+    else
+      setError(
+        r.problem.code === 'network_error'
+          ? { text: 'Sem conexão: o setor não mudou. Tente de novo quando voltar a internet.', offline: true }
+          : { text: r.problem.detail, offline: false }
+      )
   }
 
   const sorted = [...c.cost_centers].sort((a, b) => Number(b.active) - Number(a.active))
@@ -233,8 +244,8 @@ export function CostCentersSection({ customer: c, canEdit }: SectionProps) {
         Departamentos da empresa a cobrar. Na OS, o balcão escolhe o setor e quem aprovou o orçamento.
       </p>
       {error ? (
-        <Notice tone="danger" className="mb-3">
-          {error}
+        <Notice tone={error.offline ? 'offline' : 'danger'} className="mb-3">
+          {error.text}
         </Notice>
       ) : null}
       {sorted.length === 0 ? (
@@ -252,7 +263,12 @@ export function CostCentersSection({ customer: c, canEdit }: SectionProps) {
               </span>
               {canEdit ? (
                 <>
-                  <Button size="sm" variant="ghost" onClick={() => void toggle(cc)}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={toggling === cc.id}
+                    onClick={() => void toggle(cc)}
+                  >
                     {cc.active ? 'Desativar' : 'Reativar'}
                   </Button>
                   <EditButton label={`Editar ${cc.name}`} onClick={() => setEditing(cc)} />
@@ -300,16 +316,25 @@ export function EquipmentSection({ customer: c, canEdit }: SectionProps) {
           ) : undefined
         }
       />
+      {types.isError ? (
+        <Notice tone={isOffline(types.error) ? 'offline' : 'danger'} className="mb-3">
+          {isOffline(types.error)
+            ? 'Sem conexão: para cadastrar equipamento, os tipos precisam vir do servidor.'
+            : problemDetail(types.error)}
+        </Notice>
+      ) : null}
       {equipment.isError ? (
         <Notice
-          tone="danger"
+          tone={isOffline(equipment.error) ? 'offline' : 'danger'}
           action={
             <Button size="sm" onClick={() => equipment.refetch()}>
               Tentar de novo
             </Button>
           }
         >
-          {problemDetail(equipment.error)}
+          {isOffline(equipment.error)
+            ? 'Sem conexão: os equipamentos do cliente são consultados no servidor.'
+            : problemDetail(equipment.error)}
         </Notice>
       ) : equipment.isPending ? (
         <p className="py-4 text-ink-muted" aria-busy="true">
@@ -421,7 +446,7 @@ export function HistorySection({
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data])
   const branchName = (o: ServiceOrder) => session.branches.find((b) => b.id === o.branchId)?.name
   const multiBranch = new Set(items.map((o) => o.branchId)).size > 1
-  const offline = query.error instanceof ProblemError && query.error.problem.code === 'network_error'
+  const offline = isOffline(query.error)
 
   return (
     <section>
@@ -468,12 +493,25 @@ export function HistorySection({
             ))}
           </HistoryTable>
           <div className="py-3 text-center">
-            {query.hasNextPage ? (
+            {query.isFetchNextPageError ? (
+              <Notice
+                tone={isOffline(query.error) ? 'offline' : 'danger'}
+                action={
+                  <Button size="sm" onClick={() => query.fetchNextPage()}>
+                    Tentar de novo
+                  </Button>
+                }
+              >
+                {isOffline(query.error)
+                  ? 'Sem conexão: não carregou as OS mais antigas.'
+                  : `Não carregou as OS mais antigas. ${problemDetail(query.error)}`}
+              </Notice>
+            ) : query.hasNextPage ? (
               <Button size="sm" onClick={() => query.fetchNextPage()} disabled={query.isFetchingNextPage}>
                 {query.isFetchingNextPage ? 'Carregando…' : 'Carregar OS mais antigas'}
               </Button>
             ) : (
-              <span className="text-[13px] text-ink-muted">
+              <span className="text-caption text-ink-muted">
                 {items.length === 1 ? '1 OS' : `${items.length} OS`} no total
               </span>
             )}

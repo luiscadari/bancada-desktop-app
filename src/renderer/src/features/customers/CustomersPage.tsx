@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
-import { Button, controlClass, Icon, Notice } from '@renderer/ds'
+import { Button, Notice, SearchBar } from '@renderer/ds'
 import { useDebounced } from '@renderer/app/queries'
 import { rolesIn, useActiveSession } from '@renderer/app/session'
 import { useBranch } from '@renderer/features/shell/branch'
@@ -106,24 +106,17 @@ export function CustomersPage() {
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <label className="relative block w-full max-w-[420px]">
-          <span className="sr-only">Buscar cliente</span>
-          <Icon
-            name="search"
-            size={16}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted"
-          />
-          <input
-            ref={searchRef}
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => e.key === 'Escape' && setQ('')}
-            placeholder="Nome, CPF/CNPJ, telefone ou e-mail"
-            className={cx(controlClass, 'pl-9')}
-            maxLength={120}
-          />
-        </label>
+        <SearchBar
+          ref={searchRef}
+          shortcut="/"
+          aria-label="Buscar cliente"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => e.key === 'Escape' && setQ('')}
+          placeholder="Nome, CPF/CNPJ, telefone ou e-mail"
+          maxLength={120}
+          className="max-w-[420px]"
+        />
         <div role="tablist" aria-label="Filtrar por tipo" className="flex gap-0.5">
           {KIND_FILTERS.map((k) => (
             <button

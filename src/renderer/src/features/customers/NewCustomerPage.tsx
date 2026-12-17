@@ -115,6 +115,9 @@ function NewCustomerForm() {
     setBusy(false)
     if (!r.ok) {
       setProblem(r.problem)
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>('[aria-invalid="true"], [role="alert"]')?.focus()
+      )
       return
     }
     saved.current = true
@@ -131,7 +134,7 @@ function NewCustomerForm() {
     <div className="flex h-full min-h-0 flex-col">
       <div className="px-6 pt-4">
         <Button variant="ghost" size="sm" onClick={() => navigate('/clientes')} className="-ml-2.5">
-          <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Clientes
+          <ArrowLeft size={16} strokeWidth={1.75} aria-hidden /> Voltar para Clientes
         </Button>
       </div>
       <form
@@ -150,7 +153,7 @@ function NewCustomerForm() {
               : 'Os equipamentos podem ser cadastrados na ficha ou na abertura da OS.'}
           </p>
 
-          {problem && !problem.errors?.length ? (
+          {problem ? (
             <Notice tone="danger" className="mt-4">
               {problem.detail}
             </Notice>
@@ -184,9 +187,14 @@ function NewCustomerForm() {
             ) : null}
             <ol className="flex flex-col gap-3">
               {contacts.map((c, i) => (
-                <li key={c.id} className="rounded-lg border border-line bg-surface-raised p-4">
+                <li
+                  key={c.id}
+                  role="group"
+                  aria-labelledby={`contato-${c.id}`}
+                  className="rounded-lg border border-line bg-surface-raised p-4"
+                >
                   <div className="mb-3 flex items-center gap-2">
-                    <h3 className="flex-1 font-semibold">
+                    <h3 id={`contato-${c.id}`} className="flex-1 font-semibold">
                       {c.name.trim() || (i === 0 ? 'Contato principal' : `Contato ${i + 1}`)}
                     </h3>
                     {contacts.length > 1 ? (
@@ -281,7 +289,6 @@ function NewCustomerForm() {
         open={blocker.state === 'blocked'}
         onClose={() => blocker.reset?.()}
         title="Descartar o cadastro?"
-        description="O que foi digitado neste cliente vai se perder."
         width={420}
         footer={
           <>
@@ -292,7 +299,7 @@ function NewCustomerForm() {
           </>
         }
       >
-        {null}
+        <p>O que foi digitado neste cliente vai se perder.</p>
       </Dialog>
     </div>
   )
