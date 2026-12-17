@@ -16,6 +16,7 @@ import { keys, useEquipmentTypes } from '@renderer/app/queries'
 import { fieldErrors, invoke, ProblemError, problemDetail, unwrap } from '@renderer/lib/bridge'
 import { cx } from '@renderer/lib/cx'
 import { formatDate } from '@renderer/lib/format'
+import { buildAttributes } from '@renderer/features/customers/forms'
 
 interface Props {
   customer: Customer
@@ -264,28 +265,7 @@ function NewEquipmentForm({
 
   async function save() {
     if (busy || !type) return
-    const m: Record<string, string> = {}
-    const attributes: Record<string, unknown> = {}
-    for (const f of type.fields) {
-      const raw = attrs[f.key]
-      if (f.kind === 'boolean') {
-        attributes[f.key] = raw === true
-        continue
-      }
-      const s = typeof raw === 'string' ? raw.trim() : ''
-      if (!s) {
-        if (f.required) m[f.key] = `Preencha ${f.label.toLowerCase()}.`
-        continue
-      }
-      if (f.kind === 'integer' || f.kind === 'number') {
-        const n = Number(s.replace(',', '.'))
-        if (!Number.isFinite(n) || (f.kind === 'integer' && !Number.isInteger(n))) {
-          m[f.key] = f.kind === 'integer' ? 'Use um número inteiro.' : 'Use um número.'
-          continue
-        }
-        attributes[f.key] = n
-      } else attributes[f.key] = s
-    }
+    const { attributes, errors: m } = buildAttributes(type.fields, attrs)
     setMissing(m)
     if (Object.keys(m).length) return
     setBusy(true)
@@ -387,7 +367,7 @@ function NewEquipmentForm({
   )
 }
 
-function CustomFieldInput({
+export function CustomFieldInput({
   field: f,
   value,
   error,

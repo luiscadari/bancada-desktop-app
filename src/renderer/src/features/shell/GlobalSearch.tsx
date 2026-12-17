@@ -70,8 +70,11 @@ export function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInput
         title: c.name,
         detail:
           [formatDocument(c.document), phone].filter(Boolean).join(' · ') || 'Sem documento nem telefone',
-        aside: canOpenOrders ? <span className="text-caption text-primary">Abrir OS</span> : undefined,
-        go: () => (canOpenOrders ? navigate('/os/nova', { state: { customerId: c.id } }) : undefined)
+        aside: <span className="text-caption text-primary">{canOpenOrders ? 'Abrir OS' : 'Ver ficha'}</span>,
+        go: () =>
+          canOpenOrders
+            ? navigate('/os/nova', { state: { customerId: c.id } })
+            : navigate(`/clientes/${c.id}`)
       })
     }
     for (const e of r.equipment) {
