@@ -31,7 +31,6 @@ interface NavEntry {
 }
 
 export const MODULES: Record<string, string> = {
-  clientes: 'Clientes',
   estoque: 'Estoque',
   caixa: 'Caixa',
   relatorios: 'Relatórios',
@@ -47,10 +46,10 @@ export function Sidebar() {
   const work: NavEntry[] = [
     { to: '/os', label: 'Fila de OS', icon: ListChecks, end: true },
     { to: '/os/todas', label: 'Todas as OS', icon: History },
-    ...(canOpenOrders ? [{ to: '/os/nova', label: 'Abrir OS', icon: FilePlus2, shortcut: 'F2' }] : [])
+    ...(canOpenOrders ? [{ to: '/os/nova', label: 'Abrir OS', icon: FilePlus2, shortcut: 'F2' }] : []),
+    { to: '/clientes', label: 'Clientes', icon: Users }
   ]
   const later: NavEntry[] = [
-    { to: '/em-breve/clientes', label: 'Clientes', icon: Users, roles: ['owner', 'attendant'] },
     { to: '/em-breve/estoque', label: 'Estoque', icon: Package },
     { to: '/em-breve/caixa', label: 'Caixa', icon: Wallet, roles: ['owner', 'attendant'] },
     { to: '/em-breve/relatorios', label: 'Relatórios', icon: ChartColumn, roles: ['owner'] },
